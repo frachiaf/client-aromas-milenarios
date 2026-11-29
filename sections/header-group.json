@@ -18,7 +18,7 @@
           "type": "_announcement",
           "name": "t:names.announcement",
           "settings": {
-            "text": "Sign up for our newsletter",
+            "text": "Envíos gratis a todo el país a partir de $125.000",
             "link": "shopify://pages/contact",
             "font": "var(--font-body--family)",
             "font_size": "var(--font-size--body-sm)",

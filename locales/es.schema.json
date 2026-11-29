@@ -149,6 +149,9 @@
     "am_progress_3_reached": "Nivel 3: mensaje alcanzado"
   },
   "am_pdp": {
+    "product_info_modal": "Botón con modal",
+    "product_info_modal_button_scheme": "Esquema de color del botón",
+    "product_info_modal_dialog_scheme": "Esquema de color del modal",
     "product_summary": "AM Resumen de producto",
     "product_highlights": "AM Aspectos de producto",
     "shared_benefits": "AM Beneficios compartidos",

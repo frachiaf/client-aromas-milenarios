@@ -765,6 +765,23 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 
 - Eliminar los nuevos settings y restaurar los tres archivos funcionales para volver al comportamiento anterior.
 
+## 2026-11-29 — Botón con modal en los detalles del producto
+
+### Añadido
+
+- Objetivo. Agregar un botón que abra un modal con imagen y texto enriquecido desde Información del producto → Detalles.
+- Archivos. `blocks/_am--product-info-modal.liquid`, `blocks/_product-details.liquid`, `locales/*.json` y `docs/theme-architecture.md`.
+- Impacto. El editor permite elegir el texto del botón y dos esquemas de color independientes. El modal muestra la imagen arriba y el texto abajo, u omite el campo vacío. En el storefront solo aparece en la ficha principal. Producto destacado muestra un aviso en modo editor. El bloque se agrega desde el editor a cada plantilla que lo necesite.
+
+### Validación
+
+- El validador Liquid de Shopify aprobó los 53 archivos del theme modificados. Theme Check registró cero errores y las 31 advertencias preexistentes.
+- En Chromium, un render local a 1440 y 390 px verificó apertura por teclado y toque, cierre por X, Escape y fondo, retorno de foco, scroll interno, imagen sola, texto solo y dos instancias independientes. El fixture verificó la visibilidad en la ficha, Producto destacado y Compra rápida, y conservó la asociación de cada botón al reordenar el DOM. La prueba en el Theme Editor de Shopify queda pendiente.
+
+### Reversión
+
+- Quitar las instancias desde el Theme Editor antes de revertir el bloque y su registro en Detalles.
+
 ## 2026-11-18 — Mezcla de imágenes con el fondo del esquema
 
 ### Añadido

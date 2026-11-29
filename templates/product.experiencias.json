@@ -308,6 +308,18 @@
                     "padding-inline-end": 0
                   },
                   "blocks": {
+                    "am_product_info_modal_7FkPWP": {
+                      "type": "_am--product-info-modal",
+                      "name": "t:am_pdp.product_info_modal",
+                      "settings": {
+                        "button_label": "Incluye Experiencia",
+                        "button_color_scheme": "",
+                        "modal_color_scheme": "",
+                        "image": "shopify://shop_images/grok-image-0119c1f7-3c4f-4813-bf49-eeaaecc72c86.jpg",
+                        "content": "<h3>Texto de Prueba</h3><p>Texto de prueba</p>"
+                      },
+                      "blocks": {}
+                    },
                     "quantity": {
                       "type": "quantity",
                       "static": true,
@@ -348,7 +360,9 @@
                       "blocks": {}
                     }
                   },
-                  "block_order": []
+                  "block_order": [
+                    "am_product_info_modal_7FkPWP"
+                  ]
                 },
                 "accordion_WNYMan": {
                   "type": "accordion",

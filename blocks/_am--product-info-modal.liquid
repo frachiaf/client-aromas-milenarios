@@ -1,11 +1,15 @@
 {% liquid
   assign button_label = block.settings.button_label | strip
+  assign button_style = block.settings.button_style | default: 'button'
+  assign button_alignment = block.settings.button_alignment | default: 'start'
+  assign text_alignment = block.settings.modal_text_alignment | default: 'start'
   assign image = block.settings.image
+  assign video = block.settings.video
   assign content = block.settings.content
   assign content_text = content | strip_html | replace: '&nbsp;', ' ' | replace: '&#160;', ' ' | strip
   assign show_button = false
   if button_label != blank
-    if image != blank or content_text != blank
+    if image != blank or video != blank or content_text != blank
       assign show_button = true
     endif
   endif
@@ -17,9 +21,12 @@
     {{ block.shopify_attributes }}
   >
     {% if show_button %}
-      <dialog-component class="am-product-info-modal__control">
+      <dialog-component
+        class="am-product-info-modal__control"
+        style="--am-modal-button-alignment: {{ button_alignment }};"
+      >
         <button
-          class="button am-product-info-modal__button color-{{ block.settings.button_color_scheme }}"
+          class="{{ button_style }}{% if button_style == 'link' %} button-unstyled{% endif %} am-product-info-modal__button color-{{ block.settings.button_color_scheme }}"
           type="button"
           on:click="/showDialog"
           aria-haspopup="dialog"
@@ -29,7 +36,10 @@
 
         <dialog
           ref="dialog"
-          class="dialog-modal am-product-info-modal__dialog color-{{ block.settings.modal_color_scheme }}"
+          class="dialog-modal am-product-info-modal__dialog color-{{ block.settings.modal_color_scheme }}{% if block.settings.show_modal_border %} am-product-info-modal__dialog--bordered{% endif %}"
+          {% if block.settings.modal_border_radius != blank %}
+            style="--am-modal-border-radius: {{ block.settings.modal_border_radius | at_least: 0 }}px;"
+          {% endif %}
           scroll-lock
           aria-label="{{ button_label | escape }}"
         >
@@ -46,7 +56,22 @@
           </button>
 
           <div class="am-product-info-modal__body" tabindex="0">
-            {% if image != blank %}
+            {% if video != blank %}
+              {% assign poster_image = image | default: video.preview_image %}
+              {% assign poster_url = blank %}
+              {% if poster_image != blank %}
+                {% assign poster_url = poster_image | image_url: width: 1200 %}
+              {% endif %}
+              <am-product-info-modal-video
+                class="am-product-info-modal__video"
+                style="--am-modal-video-ratio: {{ video.aspect_ratio | default: 'auto' }};"
+              >
+                {{
+                  video
+                  | video_tag: poster: poster_url, controls: true, loop: true, muted: true, playsinline: true, preload: 'none'
+                }}
+              </am-product-info-modal-video>
+            {% elsif image != blank %}
               {{
                 image
                 | image_url: width: 1200
@@ -58,7 +83,9 @@
               }}
             {% endif %}
             {% if content_text != blank %}
-              <div class="rte">{{ content }}</div>
+              <div class="rte am-product-info-modal__text" style="--am-modal-text-alignment: {{ text_alignment }};">
+                {{ content }}
+              </div>
             {% endif %}
           </div>
         </dialog>
@@ -83,21 +110,38 @@
 
   [data-am-main-product] .am-product-info-modal,
   featured-product-information .am-product-info-modal--editor,
-  featured-product-information .am-product-info-modal__featured-note,
-  .am-product-info-modal__control {
+  featured-product-information .am-product-info-modal__featured-note {
     display: block;
+  }
+
+  .am-product-info-modal__control {
+    display: grid;
+    justify-items: var(--am-modal-button-alignment);
   }
 
   form > .am-product-info-modal {
     margin-block-start: var(--gap-sm);
   }
 
-  .am-product-info-modal__button.button {
+  .am-product-info-modal__button {
     max-inline-size: 100%;
     min-block-size: var(--minimum-touch-target);
     overflow-wrap: anywhere;
+  }
+
+  .am-product-info-modal__button:is(.button, .button-secondary) {
     color: var(--button-color);
     background-color: var(--button-background-color);
+  }
+
+  .am-product-info-modal__button.link {
+    color: var(--color-primary);
+    background-color: transparent;
+    cursor: pointer;
+  }
+
+  .am-product-info-modal__button.link:hover {
+    color: var(--color-primary-hover);
   }
 
   .am-product-info-modal__dialog.dialog-modal {
@@ -110,7 +154,11 @@
     margin: auto;
     padding: 0;
     overflow: hidden;
-    border-radius: var(--style-border-radius-popover);
+    border-radius: var(--am-modal-border-radius, var(--style-border-radius-popover));
+  }
+
+  .am-product-info-modal__dialog--bordered.dialog-modal {
+    border: 1px solid var(--color-foreground);
   }
 
   .am-product-info-modal__dialog[open] {
@@ -139,6 +187,7 @@
     block-size: var(--minimum-touch-target);
     margin: var(--margin-2xs);
     border-radius: 50%;
+    cursor: pointer;
   }
 
   .am-product-info-modal__close .svg-wrapper {
@@ -158,15 +207,68 @@
     outline-offset: calc(-1 * var(--focus-outline-width));
   }
 
-  .am-product-info-modal__image {
+  .am-product-info-modal__image,
+  .am-product-info-modal__video video {
     inline-size: 100%;
     block-size: auto;
+  }
+
+  .am-product-info-modal__video video {
+    display: block;
+    aspect-ratio: var(--am-modal-video-ratio);
+    object-fit: contain;
+  }
+
+  .am-product-info-modal__text {
+    text-align: var(--am-modal-text-alignment);
   }
 
   .am-product-info-modal__note {
     margin: 0;
   }
 {% endstylesheet %}
+
+{% javascript %}
+  class ProductInfoModalVideo extends HTMLElement {
+    #listeners;
+    #video;
+
+    connectedCallback() {
+      const video = this.querySelector('video');
+      const dialog = this.closest('dialog');
+      const controller = this.closest('dialog-component');
+      if (!video || !dialog || !controller) return;
+
+      this.#video = video;
+      this.#listeners = new AbortController();
+      const { signal } = this.#listeners;
+
+      const play = () => {
+        video.muted = true;
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          video.play().catch(() => {});
+        }
+      };
+      const pause = () => {
+        if (!dialog.open) video.pause();
+      };
+
+      controller.addEventListener('dialog:open', play, { signal });
+      controller.addEventListener('dialog:close', pause, { signal });
+      dialog.addEventListener('close', pause, { signal });
+      if (dialog.open) play();
+    }
+
+    disconnectedCallback() {
+      this.#listeners?.abort();
+      this.#video?.pause();
+    }
+  }
+
+  if (!customElements.get('am-product-info-modal-video')) {
+    customElements.define('am-product-info-modal-video', ProductInfoModalVideo);
+  }
+{% endjavascript %}
 
 {% schema %}
 {
@@ -178,6 +280,28 @@
       "id": "button_label",
       "label": "t:settings.button_label",
       "default": "t:text_defaults.learn_more"
+    },
+    {
+      "type": "select",
+      "id": "button_alignment",
+      "label": "t:am_pdp.product_info_modal_button_alignment",
+      "options": [
+        { "value": "start", "label": "t:am_pdp.product_info_modal_align_start" },
+        { "value": "center", "label": "t:options.center" },
+        { "value": "end", "label": "t:am_pdp.product_info_modal_align_end" }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "t:settings.style",
+      "options": [
+        { "value": "button", "label": "t:options.primary" },
+        { "value": "button-secondary", "label": "t:options.secondary" },
+        { "value": "link", "label": "t:options.link" }
+      ],
+      "default": "button"
     },
     {
       "type": "color_scheme",
@@ -192,14 +316,42 @@
       "default": "scheme-1"
     },
     {
+      "type": "number",
+      "id": "modal_border_radius",
+      "label": "t:am_pdp.product_info_modal_radius",
+      "info": "t:am_pdp.product_info_modal_radius_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_modal_border",
+      "label": "t:am_pdp.product_info_modal_show_border",
+      "default": false
+    },
+    {
       "type": "image_picker",
       "id": "image",
       "label": "t:settings.image"
     },
     {
+      "type": "video",
+      "id": "video",
+      "label": "t:settings.video"
+    },
+    {
       "type": "richtext",
       "id": "content",
       "label": "t:options.rich_text"
+    },
+    {
+      "type": "select",
+      "id": "modal_text_alignment",
+      "label": "t:am_pdp.product_info_modal_text_alignment",
+      "options": [
+        { "value": "start", "label": "t:am_pdp.product_info_modal_align_start" },
+        { "value": "center", "label": "t:options.center" },
+        { "value": "end", "label": "t:am_pdp.product_info_modal_align_end" }
+      ],
+      "default": "start"
     }
   ],
   "presets": [{ "name": "t:am_pdp.product_info_modal" }]

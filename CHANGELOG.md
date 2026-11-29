@@ -784,6 +784,13 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 - Archivos. `blocks/buy-buttons.liquid`, `blocks/_am--product-info-modal.liquid` y `docs/theme-architecture.md`.
 - Validación. Theme Check registró cero errores y 31 advertencias preexistentes. El render local en Chromium a 1440 y 390 px confirmó que el modal abre y cierra sin enviar el formulario y que Agregar al carrito conserva la variante y cantidad. Queda pendiente verificar el selector de bloques en el Theme Editor de Shopify.
 
+### Añadido
+
+- Objetivo. Configurar la alineación y el estilo del botón, la alineación del texto, el radio y el borde del modal, y un video de Shopify. La X muestra el cursor de mano.
+- Archivos. `blocks/_am--product-info-modal.liquid`, `locales/*.json` y `docs/theme-architecture.md`.
+- Impacto. El estilo inicial es Primario y las alineaciones quedan al Inicio. El radio vacío usa el del theme y el borde opcional mide 1 px con el color de texto del esquema del modal. El video usa la imagen como portada, arranca en bucle y en silencio al abrir, y se pausa al cerrar.
+- Validación. Theme Check registró cero errores y 31 advertencias preexistentes. El validador Liquid aprobó el bloque y los 51 archivos de traducciones. En Chromium a 1440 y 390 px se verificaron los estilos, alineaciones, bordes, la portada antes del primer fotograma con carga lenta, la pausa al cerrar y la integración con el formulario. Queda pendiente la comprobación en el Theme Editor de Shopify.
+
 ### Reversión
 
 - Quitar las instancias desde el Theme Editor antes de revertir el bloque y sus registros en Detalles y Botones de compra.

@@ -53,7 +53,7 @@
     "progress_help": "Enable one to three levels with a label and positive, increasing thresholds in your store currency."
   },
   "am_pdp": {
-    "product_info_modal_empty": "Set the button label and add an image or rich text.",
+    "product_info_modal_empty": "Set the button label and add an image, a video, or rich text.",
     "product_info_modal_scope": "This block appears in Details on the product page.",
     "connect_summary": "Connect the product summary metafield.",
     "connect_highlights": "Connect the product highlights metafield.",

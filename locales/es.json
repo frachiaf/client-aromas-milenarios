@@ -53,7 +53,7 @@
     "progress_help": "Activá de uno a tres niveles con etiqueta y umbrales positivos y crecientes en la moneda de tu tienda."
   },
   "am_pdp": {
-    "product_info_modal_empty": "Configurá el texto del botón y agregá una imagen o texto enriquecido.",
+    "product_info_modal_empty": "Configurá el texto del botón y agregá una imagen, un video o texto enriquecido.",
     "product_info_modal_scope": "Este bloque se muestra en los Detalles de la ficha de producto.",
     "connect_summary": "Conectá el metafield de resumen de producto.",
     "connect_highlights": "Conectá el metafield de aspectos de producto.",

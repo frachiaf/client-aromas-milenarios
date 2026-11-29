@@ -185,7 +185,7 @@
               "type": "menu",
               "name": "t:names.menu",
               "settings": {
-                "menu": "footer",
+                "menu": "footer-shop",
                 "heading": "Shop",
                 "menu_spacing": 12,
                 "show_as_accordion": true,
@@ -228,7 +228,7 @@
               "type": "menu",
               "name": "t:names.menu",
               "settings": {
-                "menu": "",
+                "menu": "footer-nosotros",
                 "heading": "Sobre Nosotros",
                 "menu_spacing": 12,
                 "show_as_accordion": true,

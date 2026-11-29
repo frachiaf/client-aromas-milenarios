@@ -778,9 +778,15 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 - El validador Liquid de Shopify aprobó los 53 archivos del theme modificados. Theme Check registró cero errores y las 31 advertencias preexistentes.
 - En Chromium, un render local a 1440 y 390 px verificó apertura por teclado y toque, cierre por X, Escape y fondo, retorno de foco, scroll interno, imagen sola, texto solo y dos instancias independientes. El fixture verificó la visibilidad en la ficha, Producto destacado y Compra rápida, y conservó la asociación de cada botón al reordenar el DOM. La prueba en el Theme Editor de Shopify queda pendiente.
 
+### Modificado
+
+- Objetivo. Habilitar el mismo bloque dentro de Botones de compra, debajo de los controles de compra del formulario de producto.
+- Archivos. `blocks/buy-buttons.liquid`, `blocks/_am--product-info-modal.liquid` y `docs/theme-architecture.md`.
+- Validación. Theme Check registró cero errores y 31 advertencias preexistentes. El render local en Chromium a 1440 y 390 px confirmó que el modal abre y cierra sin enviar el formulario y que Agregar al carrito conserva la variante y cantidad. Queda pendiente verificar el selector de bloques en el Theme Editor de Shopify.
+
 ### Reversión
 
-- Quitar las instancias desde el Theme Editor antes de revertir el bloque y su registro en Detalles.
+- Quitar las instancias desde el Theme Editor antes de revertir el bloque y sus registros en Detalles y Botones de compra.
 
 ## 2026-11-18 — Mezcla de imágenes con el fondo del esquema
 

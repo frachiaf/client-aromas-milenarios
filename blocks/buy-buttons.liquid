@@ -239,6 +239,7 @@
         {%- if block_settings.gift_card_form and product.gift_card? -%}
           </span>
         {%- endif -%}
+        {% content_for 'blocks' %}
       {%- endform -%}
     </product-form-component>
   {%- elsif am_is_tier_gift == 'true' -%}
@@ -379,6 +380,7 @@
 {
   "name": "t:names.product_buy_buttons",
   "tag": null,
+  "blocks": [{ "type": "_am--product-info-modal" }],
   "settings": [
     {
       "type": "paragraph",

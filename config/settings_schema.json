@@ -1789,7 +1789,7 @@
         "type": "textarea",
         "id": "am_correo_branch_notice_text",
         "label": "t:am_commerce.correo_branch_notice_text",
-        "default": "¿Vas a elegir envío a sucursal de Correo Argentino? Fijate cuál te queda cerca",
+        "default": "¿Preferís envío a sucursal de Correo Argentino? Después de tu compra te escribimos para que elijas la que te quede cómoda. Mirá cuáles hay cerca:",
         "visible_if": "{{ settings.am_correo_branch_notice_enabled }}"
       },
       {

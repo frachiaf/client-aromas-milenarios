@@ -121,6 +121,23 @@ async function assertProductUpsellLiquid() {
   assert.equal((await render('snippets/am--product-upsell-attributes.liquid', context({ product: source }))).trim(), '');
   delete settings.am_progress_1_product;
 }
+function assertSavedProgressMilestones() {
+  const saved = json(read('config/settings_data.json')).current;
+  const milestones = [1, 2, 3].map((slot) => ({
+    slot,
+    enabled: saved[`am_progress_${slot}_enabled`],
+    threshold: saved[`am_progress_${slot}_threshold`],
+    label: saved[`am_progress_${slot}_label`],
+    product: saved[`am_progress_${slot}_product`] || '',
+  }));
+  assert.deepEqual(milestones, [
+    { slot: 1, enabled: true, threshold: 80000, label: '1er Regalo', product: 'regalo-1' },
+    { slot: 2, enabled: true, threshold: 100000, label: '2do Regalo', product: 'regalo-2' },
+    { slot: 3, enabled: true, threshold: 125000, label: 'Envío Gratis', product: '' },
+  ]);
+  assert.ok(milestones.every((milestone, index) => index === 0 || milestone.threshold > milestones[index - 1].threshold));
+}
+assertSavedProgressMilestones();
 await assertProductUpsellLiquid();
 Object.assign(settings, { am_gift_wrapping_enabled: true, am_gift_note_enabled: true,
   am_gift_wrapping_product: products.get(10), am_gift_note_product: products.get(11),
@@ -154,7 +171,8 @@ async function assertCorreoNotice() {
   add(1);
   const html = await render('snippets/cart-summary.liquid', context({ section_id: 'fixture' }));
   assert.match(html, /class="am-correo-branch-notice/);
-  assert.match(html, /Fijate cuál te queda cerca/);
+  assert.match(html, /Después de tu compra te escribimos para que elijas la que te quede cómoda/);
+  assert.match(html, /Mirá cuáles hay cerca:/);
   assert.match(html, /Buscar sucursales/);
   assert.match(html, /Escribí la localidad sin tildes/);
   assert.match(html, /href="https:\/\/www\.correoargentino\.com\.ar\/formularios\/sucursales"/);
@@ -176,7 +194,7 @@ async function assertCorreoNotice() {
   settings.am_correo_branch_notice_link_label = '';
   const blankCopy = await render('snippets/am--correo-branch-notice.liquid', context());
   assert.equal(blankCopy.trim(), '');
-  settings.am_correo_branch_notice_text = '¿Vas a elegir envío a sucursal de Correo Argentino? Fijate cuál te queda cerca';
+  settings.am_correo_branch_notice_text = '¿Preferís envío a sucursal de Correo Argentino? Después de tu compra te escribimos para que elijas la que te quede cómoda. Mirá cuáles hay cerca:';
   settings.am_correo_branch_notice_link_label = 'Buscar sucursales';
   settings.am_correo_branch_notice_url = 'https://www.correoargentino.com.ar/formularios/sucursales';
   settings.am_correo_branch_notice_enabled = false;

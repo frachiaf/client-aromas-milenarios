@@ -6,6 +6,14 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 
 ## Unreleased
 
+### Modificado
+
+- Objetivo (2026-11-29): alinear el hito de envío gratis con los $125.000 reales y actualizar el texto del aviso de sucursales.
+- Archivos: `config/settings_data.json`, `config/settings_schema.json`, `tests/am-commerce.test.mjs`, `docs/theme-architecture.md` y este changelog.
+- Impacto: la barra exige umbrales estrictamente ascendentes, así que Envío Gratis no puede quedar en el nivel 1 por encima de los regalos. Los hitos guardados pasan a nivel 1, 1er Regalo (`regalo-1`) en 80000; nivel 2, 2do Regalo (`regalo-2`) en 100000; nivel 3, Envío Gratis sin producto en 125000. Los regalos siguen al producto de cada slot. Etiquetas de línea, mensajes pendientes y alcanzados no estaban guardados y no se movieron. Un carrito que ya tenga un regalo con el número de nivel anterior lo suelta y lo vuelve a agregar con el nivel nuevo en la próxima reconciliación. El aviso de sucursales cambia solo el texto por defecto del schema. `settings_data.json` no guardaba ese texto, así que el default es el que se muestra. El enlace «Buscar sucursales» y la aclaración «Escribí la localidad sin tildes.» siguen igual. Los locales del schema solo nombran los campos del editor y no contienen el texto del aviso.
+- Validación: `AM_QA_CORREO_ONLY=1 node tests/am-commerce.test.mjs` aprobó el aviso con el texto nuevo, el enlace «Buscar sucursales», la aclaración de tildes y el buscador oficial antes de pagar. `node tests/am-tier-gifts.test.mjs` aprobó 17 comprobaciones. `AM_QA_TIERS_ONLY=1 node tests/am-commerce.test.mjs` aprobó 70 comprobaciones y 24 escrituras locales en Chromium, incluidos drawer y página a 390 y 1440 px. Esa suite también comprueba que `settings_data.json` guarda 80000 / 100000 / 125000 con `regalo-1`, `regalo-2` y Envío Gratis sin producto. `AM_QA_DENSITY_ONLY=1` completó las comprobaciones de la barra, el footer y el checkout de 320 a 1837 px. No se publicó el theme.
+- Reversión: devolver los tres niveles a Envío Gratis 65000, 1er Regalo 80000 con `regalo-1` y 2do Regalo 100000 con `regalo-2`, y restaurar el default anterior del aviso. No hay migración de productos.
+
 ### Añadido
 
 - Objetivo (2026-11-28): mostrar, antes de pagar, un enlace al buscador oficial de sucursales de Correo Argentino para quien vaya a elegir envío a sucursal.

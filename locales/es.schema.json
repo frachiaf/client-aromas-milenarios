@@ -8,6 +8,15 @@
  * ------------------------------------------------------------
  */
 {
+  "am_withdrawal": {
+    "settings_name": "Arrepentimiento",
+    "settings_info": "El enlace se muestra en el footer de todas las páginas, incluida la home. No depende de un menú. El texto por defecto es el que pide la norma.",
+    "label": "Texto del enlace",
+    "label_info": "Tiene que quedar exactamente así: BOTÓN DE ARREPENTIMIENTO.",
+    "url": "URL de la página",
+    "url_info": "Ruta interna, como /pages/arrepentimiento, o una URL http(s). Si queda vacía o no es válida, se usa /pages/arrepentimiento.",
+    "intro": "Texto explicativo"
+  },
   "am_product_images": {
     "settings_name": "Imágenes de producto",
     "cards_darken": "Mezclar imágenes de tarjetas con el fondo",

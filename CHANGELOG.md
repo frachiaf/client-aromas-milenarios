@@ -6,6 +6,14 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 
 ## Unreleased
 
+### Añadido
+
+- Objetivo (2026-11-30): ofrecer el botón de arrepentimiento en la home y en el resto del sitio, con un formulario de contacto que no pide cuenta y un código de solicitud.
+- Archivos: `sections/am--withdrawal-form.liquid`, `sections/footer.liquid`, `snippets/am--withdrawal-link.liquid`, `snippets/scripts.liquid`, `assets/am--withdrawal.js`, `templates/page.arrepentimiento.json`, `config/settings_schema.json`, `locales/*.json`, `locales/*.schema.json`, `docs/boton-arrepentimiento.md`, `docs/theme-architecture.md`, `tests/am-withdrawal.test.mjs` y este changelog.
+- Impacto: el footer muestra el enlace `BOTÓN DE ARREPENTIMIENTO` hacia `/pages/arrepentimiento` sin depender de un menú. El texto y la URL se editan en el grupo Arrepentimiento; vacíos o inseguros, vuelven a esos defaults. La plantilla `page.arrepentimiento` explica el plazo de 10 días corridos y envía el formulario de contacto de Shopify. Al enviar, el navegador genera `ARR-AAAAMMDD-XXXX`, lo manda en el mail y lo muestra después de la confirmación, junto con el aviso de respuesta por mail dentro de las 24 horas. No se editó `settings_data.json` ni `footer-group.json`. La página del admin hay que crearla a mano: [Botón de arrepentimiento](docs/boton-arrepentimiento.md).
+- Validación: `node tests/am-withdrawal.test.mjs` aprobó 11 comprobaciones con Liquid real y Chromium: código `ARR-AAAAMMDD-XXXX` con fecha de Argentina, campos del contacto, envío, error del formulario vacío, confirmación con el código guardado y enlace del footer en 18 px blanco sobre fondo oscuro. El validador Liquid de Shopify aprobó los 62 archivos del cambio. Hay capturas locales del formulario, la confirmación y el footer en 1440 px y 390 px. No se publicó el theme.
+- Reversión: quitar la sección, la plantilla, el snippet, el módulo, el render del footer y los settings oculta el enlace y el formulario. Las páginas que usen la plantilla deben volver a la plantilla por defecto. No hay migración de datos.
+
 ### Modificado
 
 - Objetivo (2026-11-29): alinear el hito de envío gratis con los $125.000 reales y actualizar el texto del aviso de sucursales.

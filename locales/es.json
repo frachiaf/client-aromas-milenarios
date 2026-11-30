@@ -8,6 +8,29 @@
  * ------------------------------------------------------------
  */
 {
+  "am_withdrawal": {
+    "heading": "Botón de arrepentimiento",
+    "intro": "Si te arrepentiste de una compra, podés dejarla sin efecto dentro de los 10 días corridos desde que la hiciste o desde que te la entregaron, lo que ocurra último. No hace falta que te registres ni que inicies sesión. Completá este formulario y te respondemos por mail dentro de las 24 horas, con el código de tu solicitud.",
+    "name": "Nombre y apellido",
+    "email": "Email",
+    "phone": "Teléfono",
+    "order": "Número de pedido",
+    "products": "Productos a devolver",
+    "comment": "Comentario",
+    "optional": " (opcional)",
+    "required": "obligatorio",
+    "submit": "Enviar solicitud",
+    "success_intro": "Recibimos tu solicitud de arrepentimiento.",
+    "code_label": "Código de solicitud",
+    "success_mail": "Guardá este código. Además te lo confirmamos por mail dentro de las 24 horas.",
+    "success_missing": "Recibimos tu solicitud. Si no ves el código en esta pantalla, escribinos desde el mismo mail y te respondemos dentro de las 24 horas.",
+    "error_heading": "No pudimos enviar la solicitud. Revisá los datos e intentá de nuevo.",
+    "code_error": "No pudimos generar el código de la solicitud. Volvé a intentar.",
+    "noscript": "Para generar el código de la solicitud, activá JavaScript en el navegador y volvé a cargar la página.",
+    "name_error": "Ingresá tu nombre y apellido.",
+    "email_error": "Ingresá un email válido.",
+    "order_error": "Ingresá el número de pedido."
+  },
   "am_header": {
     "menu_image_help": "Elegí una imagen y escribí el nombre completo de un ítem del menú principal. Si no aparece la imagen, revisá el nombre. Si varios bloques coinciden, se usa solo el primero válido."
   },

@@ -8,6 +8,29 @@
  * ------------------------------------------------------------
  */
 {
+  "am_withdrawal": {
+    "heading": "Withdrawal button",
+    "intro": "If you changed your mind about a purchase, you can cancel it within 10 calendar days of the purchase or of the delivery, whichever is later. You do not need to register or sign in. Complete this form and we reply by email within 24 hours with your request code.",
+    "name": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "order": "Order number",
+    "products": "Products to return",
+    "comment": "Comment",
+    "optional": " (optional)",
+    "required": "required",
+    "submit": "Send request",
+    "success_intro": "We received your withdrawal request.",
+    "code_label": "Request code",
+    "success_mail": "Save this code. We also confirm it by email within 24 hours.",
+    "success_missing": "We received your request. If you do not see the code on this screen, email us from the same address and we will reply within 24 hours.",
+    "error_heading": "We could not send the request. Check the details and try again.",
+    "code_error": "We could not create the request code. Please try again.",
+    "noscript": "To create the request code, enable JavaScript and reload the page.",
+    "name_error": "Enter your full name.",
+    "email_error": "Enter a valid email address.",
+    "order_error": "Enter the order number."
+  },
   "am_header": {
     "menu_image_help": "Choose an image and enter the full name of a main menu item. Check the name if no image appears. When blocks match the same name, only the first valid block is used."
   },

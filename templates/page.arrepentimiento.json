@@ -1,0 +1,27 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "arrepentimiento": {
+      "type": "am--withdrawal-form",
+      "settings": {
+        "color_scheme": "scheme-1",
+        "intro": "<p>Si te arrepentiste de una compra, podés dejarla sin efecto dentro de los 10 días corridos desde que la hiciste o desde que te la entregaron, lo que ocurra último. No hace falta que te registres ni que inicies sesión. Completá este formulario y te respondemos por mail dentro de las 24 horas, con el código de tu solicitud.</p>",
+        "padding-block-start": 40,
+        "padding-block-end": 64,
+        "padding-inline-start": 0,
+        "padding-inline-end": 0
+      }
+    }
+  },
+  "order": [
+    "arrepentimiento"
+  ]
+}

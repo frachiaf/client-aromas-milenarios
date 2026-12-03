@@ -2794,6 +2794,12 @@
         "content": "t:am_withdrawal.settings_info"
       },
       {
+        "type": "checkbox",
+        "id": "am_withdrawal_enabled",
+        "label": "t:am_withdrawal.enabled",
+        "default": true
+      },
+      {
         "type": "text",
         "id": "am_withdrawal_label",
         "label": "t:am_withdrawal.label",

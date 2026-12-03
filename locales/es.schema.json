@@ -10,7 +10,8 @@
 {
   "am_withdrawal": {
     "settings_name": "Arrepentimiento",
-    "settings_info": "El enlace se muestra en el footer de todas las páginas, incluida la home. No depende de un menú. El texto por defecto es el que pide la norma.",
+    "enabled": "Mostrar botón de arrepentimiento en la barra inferior del footer",
+    "settings_info": "El enlace se muestra en la barra inferior del footer, en todas las páginas, incluida la home. No depende de un menú. El texto por defecto es el que pide la norma.",
     "label": "Texto del enlace",
     "label_info": "Tiene que quedar exactamente así: BOTÓN DE ARREPENTIMIENTO.",
     "url": "URL de la página",

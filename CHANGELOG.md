@@ -6,6 +6,14 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 
 ## Unreleased
 
+### Modificado
+
+- Objetivo (2026-12-03): mover el enlace de arrepentimiento a la barra inferior del footer y quitar la pastilla de arriba.
+- Archivos: `sections/footer.liquid`, `sections/footer-utilities.liquid`, `blocks/footer-policy-list.liquid`, `snippets/am--withdrawal-link.liquid`, `config/settings_schema.json`, `locales/*.schema.json`, `docs/boton-arrepentimiento.md`, `docs/theme-architecture.md`, `tests/am-withdrawal.test.mjs` y este changelog.
+- Impacto: el enlace `BOTÓN DE ARREPENTIMIENTO` queda en `.utilities`, al lado de «Términos y políticas», con la tipografía de 0.75rem de esa barra y sin fondo ni borde. El checkbox «Mostrar botón de arrepentimiento en la barra inferior del footer» nace activo en el grupo Arrepentimiento. Apagado, el enlace no se imprime. La grilla de tres columnas no suma un ítem suelto mientras el bloque de políticas siga en la barra. No se editó `settings_data.json` ni `footer-group.json`.
+- Validación: `node tests/am-withdrawal.test.mjs` aprobó 12 comprobaciones. El enlace queda en la barra, a 12 px, en el color atenuado, sin fondo, y en la misma fila que «Términos y políticas». Con el bloque de políticas, la clase sigue en `utilities--blocks-3` y el enlace no se duplica. Sin ese bloque, la barra igual lo imprime. El checkbox apagado lo oculta. No se publicó el theme.
+- Reversión: volver a renderizar el snippet al inicio de `footer` restaura la pastilla. No hay migración de datos.
+
 ### Añadido
 
 - Objetivo (2026-11-30): ofrecer el botón de arrepentimiento en la home y en el resto del sitio, con un formulario de contacto que no pide cuenta y un código de solicitud.

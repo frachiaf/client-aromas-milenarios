@@ -1,16 +1,34 @@
 
 
+{% liquid
+  assign am_withdrawal_in_policy_block = false
+  assign am_utility_count = section.blocks.size
+  for block in section.blocks
+    if block.type == 'footer-policy-list'
+      assign am_withdrawal_in_policy_block = true
+    endif
+  endfor
+  unless am_withdrawal_in_policy_block
+    if settings.am_withdrawal_enabled
+      assign am_utility_count = am_utility_count | plus: 1
+    endif
+  endunless
+%}
+
 <div class="section-background color-{{ section.settings.color_scheme }}"></div>
 <div
   class="section section--{{ section.settings.section_width }} color-{{ section.settings.color_scheme }}"
   {{ section.shopify_attributes }}
 >
   <div
-    class="utilities utilities--blocks-{{ section.blocks.size }} spacing-style"
+    class="utilities utilities--blocks-{{ am_utility_count }} spacing-style"
     style="{% render 'spacing-style', settings: section.settings %} --border-width: {{ section.settings.divider_thickness }}px; --gap: {{ section.settings.gap }}px;"
     data-testid="footer-utilities"
   >
     {% content_for 'blocks' %}
+    {% unless am_withdrawal_in_policy_block %}
+      {% render 'am--withdrawal-link' %}
+    {% endunless %}
   </div>
 </div>
 
@@ -85,6 +103,14 @@
       justify-self: end;
       text-align: right;
     }
+  }
+
+  .footer-utilities__legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem 1.25rem;
   }
 {% endstylesheet %}
 

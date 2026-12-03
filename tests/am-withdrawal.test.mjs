@@ -85,8 +85,9 @@ engine.registerTag('form', {
 });
 engine.registerFilter('t', (key) => key.split('.').reduce((value, part) => value?.[part], translations) || key);
 engine.registerFilter('escape', (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char])));
+engine.registerTag('content_for', { parse() {}, render(context) { return context.get(['fixtureBlocks']) || ''; } });
 engine.registerFilter('asset_url', (name) => `/assets/${name}`);
-const render = (file, context) => engine.parseAndRender(clean(read(file)), context);
+const render = (file, context) => engine.parseAndRender(clean(read(file)), context, { globals: context });
 
 const intro = translations.am_withdrawal.intro;
 const sectionSettings = {
@@ -154,13 +155,15 @@ await check('a server error is announced and a successful post reserves the code
 const schemaDefaults = Object.fromEntries(json(read('config/settings_schema.json')).flatMap((group) => group.settings || []).filter((setting) => setting.id).map((setting) => [setting.id, setting.default]));
 
 await check('theme settings default to the exact legal link', () => {
+  assert.equal(schemaDefaults.am_withdrawal_enabled, true);
   assert.equal(schemaDefaults.am_withdrawal_label, 'BOTÓN DE ARREPENTIMIENTO');
   assert.equal(schemaDefaults.am_withdrawal_url, '/pages/arrepentimiento');
   const template = json(read('templates/page.arrepentimiento.json'));
   assert.equal(template.sections.arrepentimiento.type, 'am--withdrawal-form');
-  assert.match(read('sections/footer.liquid'), /render 'am--withdrawal-link'/);
-  assert.match(read('locales/es.json'), /BOTÓN DE ARREPENTIMIENTO|am_withdrawal/);
-  assert.match(read('locales/es.schema.json'), /BOTÓN DE ARREPENTIMIENTO/);
+  assert.doesNotMatch(read('sections/footer.liquid'), /am--withdrawal-link/);
+  assert.match(read('blocks/footer-policy-list.liquid'), /am--withdrawal-link/);
+  assert.match(read('sections/footer-utilities.liquid'), /am--withdrawal-link/);
+  assert.match(read('locales/es.schema.json'), /barra inferior del footer/);
 });
 
 async function linkHtml(settings) {
@@ -170,7 +173,13 @@ async function linkHtml(settings) {
 await check('the footer link falls back when the label or URL is empty or unsafe', async () => {
   const defaults = await linkHtml(schemaDefaults);
   assert.match(defaults, />\s*BOTÓN DE ARREPENTIMIENTO\s*</);
+  assert.match(defaults, /custom-typography custom-font-size/);
+  assert.match(defaults, /--font-size: 0\.75rem/);
+  assert.match(defaults, /--line-height: var\(--line-height--body\)/);
+  assert.match(defaults, /--letter-spacing: var\(--letter-spacing--body\)/);
+  assert.doesNotMatch(defaults, /am-withdrawal-link-bar|class="am-withdrawal-link"/);
   assert.match(defaults, /href="\/pages\/arrepentimiento"/);
+  assert.equal((await linkHtml({ ...schemaDefaults, am_withdrawal_enabled: false })).trim(), '');
   const custom = await linkHtml({ ...schemaDefaults, am_withdrawal_label: 'BOTÓN DE ARREPENTIMIENTO', am_withdrawal_url: 'https://example.com/arrepentimiento' });
   assert.match(custom, /href="https:\/\/example\.com\/arrepentimiento"/);
   for (const url of ['', 'javascript:alert(1)', '//evil.example', 'data:text/html,hi']) {
@@ -181,21 +190,59 @@ await check('the footer link falls back when the label or URL is empty or unsafe
   assert.match(blankLabel, />\s*BOTÓN DE ARREPENTIMIENTO\s*</);
 });
 
+const policyContext = {
+  settings: schemaDefaults,
+  block: { settings: { font_size: '0.75rem', case: 'none' }, shopify_attributes: '' },
+  shop: { policies: [{ title: 'Privacidad', url: '/policies/privacy-policy' }] },
+};
+const legalHtml = await render('blocks/footer-policy-list.liquid', policyContext);
+await check('the utilities bar keeps the link beside the policy trigger', async () => {
+  assert.match(legalHtml, /class="footer-utilities__legal"/);
+  assert.match(legalHtml, /policy-list-trigger/);
+  assert.match(legalHtml, /data-am-withdrawal-link/);
+  assert.ok(legalHtml.indexOf('policy-list-trigger') < legalHtml.indexOf('data-am-withdrawal-link'));
+  const hidden = await render('blocks/footer-policy-list.liquid', { ...policyContext, settings: { ...schemaDefaults, am_withdrawal_enabled: false } });
+  assert.match(hidden, /policy-list-trigger/);
+  assert.doesNotMatch(hidden, /data-am-withdrawal-link/);
+  const alone = await render('blocks/footer-policy-list.liquid', { ...policyContext, shop: { policies: [] } });
+  assert.match(alone, /data-am-withdrawal-link/);
+  assert.doesNotMatch(alone, /policy-list-trigger/);
+  const withPolicy = await render('sections/footer-utilities.liquid', {
+    settings: schemaDefaults,
+    section: { blocks: [{ type: 'footer-copyright' }, { type: 'footer-policy-list' }, { type: 'social-links' }], settings: {} },
+    fixtureBlocks: '<div class="copyright">©</div>',
+  });
+  assert.match(withPolicy, /utilities--blocks-3/);
+  assert.match(withPolicy, /data-testid="footer-utilities"/);
+  assert.doesNotMatch(withPolicy, /data-am-withdrawal-link/);
+  const withoutPolicy = await render('sections/footer-utilities.liquid', {
+    settings: schemaDefaults,
+    section: { blocks: [{ type: 'footer-copyright' }, { type: 'social-links' }], settings: {} },
+    fixtureBlocks: '<div class="copyright">©</div>',
+  });
+  assert.match(withoutPolicy, /utilities--blocks-3/);
+  assert.match(withoutPolicy, /data-am-withdrawal-link/);
+});
+
 const chromePath = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/local/bin/google-chrome', '/usr/bin/chromium'].find((candidate) => fs.existsSync(candidate));
 assert.ok(chromePath, 'Set CHROME_PATH to a Chromium browser.');
 
 const output = fs.mkdtempSync(path.join(os.tmpdir(), 'am-withdrawal-'));
 const artifacts = '/opt/cursor/artifacts';
 fs.mkdirSync(artifacts, { recursive: true });
-const previewCss = `${css('sections/am--withdrawal-form.liquid')}\n${css('snippets/am--withdrawal-link.liquid')}`;
+const previewCss = `${css('sections/am--withdrawal-form.liquid')}\n${css('snippets/am--withdrawal-link.liquid')}\n${css('sections/footer-utilities.liquid')}\n${css('blocks/footer-policy-list.liquid')}`;
 const successHtml = await render('sections/am--withdrawal-form.liquid', sectionContext({ 'posted_successfully?': true }));
-const footerHtml = `${await linkHtml(schemaDefaults)}<p style="color:#8a8178;font-size:12px;text-align:center">Política de privacidad</p>`;
+const footerHtml = `<div class="utilities utilities--blocks-3" data-testid="footer-utilities" style="--gap: 24px; --border-width: 1px;">
+  <div class="footer-utilities__group-copyright custom-typography custom-font-size" style="--font-size: 0.75rem;">© 2026 Aromas Milenarios</div>
+  ${legalHtml}
+  <div class="social-icons__wrapper">● ● ●</div>
+</div>`;
 
 function documentPage(body, { storage = '', extra = '', stay = false } = {}) {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 ${stay ? '<script>document.addEventListener("submit", (event) => event.preventDefault(), true);</script>' : ''}
 <script type="importmap">{ "imports": { "@theme/am-withdrawal": "/assets/am--withdrawal.js" } }</script>
-<style>:root { --color-primary-button-background: rgb(28, 28, 28); --color-primary-button-text: rgb(255, 255, 255); --color-primary-button-border: rgb(28, 28, 28); --color-primary-button-hover-background: rgb(51, 51, 51); --color-primary-button-hover-text: rgb(255, 255, 255); --color-primary-button-hover-border: rgb(51, 51, 51); --color-foreground: rgb(28, 28, 28); --color-foreground-heading: rgb(28, 28, 28); --color-background: rgb(246, 241, 234); --color-input-text: rgb(28, 28, 28); --color-input-background: rgb(255, 255, 255); --color-input-border: rgb(28, 28, 28); --style-border-radius-inputs: 4px; --style-border-radius-buttons-primary: 4px; --style-border-width-inputs: 1px; --style-border-width-primary: 1px; --font-heading--family: Georgia, serif; --font-heading--style: normal; --font-heading--weight: 600; } body { margin: 0; background: #f6f1ea; color: #1c1c1c; font-family: Arial, sans-serif; } main, footer { padding: 24px 16px 48px; } .visually-hidden:not(:focus, :active) { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; } ${previewCss}</style>
+<style>:root { --color-primary-button-background: rgb(28, 28, 28); --color-primary-button-text: rgb(255, 255, 255); --color-primary-button-border: rgb(28, 28, 28); --color-primary-button-hover-background: rgb(51, 51, 51); --color-primary-button-hover-text: rgb(255, 255, 255); --color-primary-button-hover-border: rgb(51, 51, 51); --color-foreground: rgb(28, 28, 28); --color-foreground-heading: rgb(28, 28, 28); --color-background: rgb(246, 241, 234); --color-input-text: rgb(28, 28, 28); --color-input-background: rgb(255, 255, 255); --color-input-border: rgb(28, 28, 28); --style-border-radius-inputs: 4px; --style-border-radius-buttons-primary: 4px; --style-border-width-inputs: 1px; --style-border-width-primary: 1px; --font-heading--family: Georgia, serif; --font-heading--style: normal; --font-heading--weight: 600; } body { margin: 0; background: #f6f1ea; color: #1c1c1c; font-family: Arial, sans-serif; } main, footer { padding: 24px 16px 48px; } .visually-hidden:not(:focus, :active) { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; } .custom-typography, .custom-typography > * { font-family: var(--font-family); font-weight: var(--font-weight); text-transform: var(--text-transform); line-height: var(--line-height); letter-spacing: var(--letter-spacing); } .custom-font-size, .custom-font-size > * { font-size: var(--font-size); } .button-unstyled { display: inline-block; padding: 0; background: none; color: inherit; border: 0; border-radius: 0; font: inherit; } :root { --color-foreground-muted: rgb(138, 129, 120); --font-body--family: Arial, sans-serif; --font-body--weight: 400; --line-height--body: 1.4; --letter-spacing--body: 0; } ${previewCss}</style>
 <script>${storage}</script></head><body>${body}${extra}</body></html>`;
 }
 
@@ -241,10 +288,15 @@ const pages = {
   '/footer': documentPage(`<footer>${footerHtml}</footer>`, { extra: `<script type="module">
     const link = document.querySelector('[data-am-withdrawal-link]');
     const style = getComputedStyle(link);
+    const button = document.querySelector('.policy-list-trigger');
+    const linkBox = link.getBoundingClientRect();
+    const buttonBox = button.getBoundingClientRect();
     document.documentElement.dataset.fontSize = style.fontSize;
     document.documentElement.dataset.color = style.color;
     document.documentElement.dataset.bg = style.backgroundColor;
     document.documentElement.dataset.text = link.textContent.trim();
+    document.documentElement.dataset.sameRow = Math.abs((linkBox.top + linkBox.height / 2) - (buttonBox.top + buttonBox.height / 2)) < 8 ? 'yes' : 'no';
+    document.documentElement.dataset.linkAfter = linkBox.left > buttonBox.right - 2 ? 'yes' : 'no';
   </script>` }),
 };
 
@@ -338,6 +390,8 @@ const state = () => evaluate(`JSON.stringify({
   color: document.documentElement.dataset.color || '',
   bg: document.documentElement.dataset.bg || '',
   text: document.documentElement.dataset.text || '',
+  sameRow: document.documentElement.dataset.sameRow || '',
+  linkAfter: document.documentElement.dataset.linkAfter || '',
 })`);
 const shot = async (pathname, filename, width, height, ready) => {
   await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 750 });
@@ -380,13 +434,16 @@ try {
     assert.match(successText, /dentro de las 24 horas/);
   });
 
+  await cdp('Emulation.setDeviceMetricsOverride', { width: 1440, height: 500, deviceScaleFactor: 1, mobile: false });
   await open('/footer', 'Boolean(document.documentElement.dataset.fontSize)');
   const footer = JSON.parse(await state());
-  await check('the footer link is the legal text at a readable size and contrast', () => {
+  await check('the utilities link matches the bar typography and sits beside policies', () => {
     assert.equal(footer.text, 'BOTÓN DE ARREPENTIMIENTO');
-    assert.equal(Number.parseFloat(footer.fontSize) >= 16, true, footer.fontSize);
-    assert.equal(footer.color, 'rgb(255, 255, 255)');
-    assert.equal(footer.bg, 'rgb(28, 28, 28)');
+    assert.equal(footer.fontSize, '12px');
+    assert.equal(footer.color, 'rgb(138, 129, 120)');
+    assert.equal(footer.bg, 'rgba(0, 0, 0, 0)');
+    assert.equal(footer.sameRow, 'yes');
+    assert.equal(footer.linkAfter, 'yes');
   });
 
   await shot('/form', 'arrepentimiento-form-desktop.png', 1440, 1400, 'Boolean(document.querySelector("form"))');

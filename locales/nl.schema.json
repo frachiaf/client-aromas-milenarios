@@ -10,7 +10,8 @@
 {
   "am_withdrawal": {
     "settings_name": "Withdrawal",
-    "settings_info": "The link is shown in the footer on every page, including the home page. It does not depend on a menu. The default label is the one required by the regulation.",
+    "enabled": "Show the withdrawal link in the footer utilities bar",
+    "settings_info": "The link is shown in the footer utilities bar on every page, including the home page. It does not depend on a menu. The default label is the one required by the regulation.",
     "label": "Link text",
     "label_info": "The regulation requires this exact text: BOTÓN DE ARREPENTIMIENTO.",
     "url": "Page URL",

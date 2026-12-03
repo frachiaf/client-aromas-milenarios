@@ -1,5 +1,15 @@
 
-{% if shop.policies.size > 0 %}
+{% liquid
+  assign am_show_policies = false
+  if shop.policies.size > 0
+    assign am_show_policies = true
+  endif
+%}
+
+{% if am_show_policies or settings.am_withdrawal_enabled %}
+  <div class="footer-utilities__legal" {{ block.shopify_attributes }}>
+{% endif %}
+{% if am_show_policies %}
   <anchored-popover-component
     data-hover-triggered="true"
   >
@@ -9,7 +19,6 @@
       popovertargetaction="toggle"
       ref="trigger"
       style="{% render 'typography-style', preset: 'custom', settings: block.settings %}"
-      {{ block.shopify_attributes }}
     >
       {{ 'content.terms_and_policies' | t }}
     </button>
@@ -41,6 +50,10 @@
       </ul>
     </div>
   </anchored-popover-component>
+{% endif %}
+{% if am_show_policies or settings.am_withdrawal_enabled %}
+  {% render 'am--withdrawal-link' %}
+  </div>
 {% endif %}
 
 {% stylesheet %}

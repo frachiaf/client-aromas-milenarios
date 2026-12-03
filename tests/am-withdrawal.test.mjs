@@ -161,8 +161,9 @@ await check('theme settings default to the exact legal link', () => {
   const template = json(read('templates/page.arrepentimiento.json'));
   assert.equal(template.sections.arrepentimiento.type, 'am--withdrawal-form');
   assert.doesNotMatch(read('sections/footer.liquid'), /am--withdrawal-link/);
-  assert.match(read('blocks/footer-policy-list.liquid'), /am--withdrawal-link/);
-  assert.match(read('sections/footer-utilities.liquid'), /am--withdrawal-link/);
+  assert.equal((read('blocks/footer-policy-list.liquid').match(/render 'am--withdrawal-link'/g) || []).length, 1);
+  assert.doesNotMatch(read('sections/footer-utilities.liquid'), /am--withdrawal-link/);
+  assert.doesNotMatch(read('layout/theme.liquid'), /am--withdrawal-link/);
   assert.match(read('locales/es.schema.json'), /barra inferior del footer/);
 });
 
@@ -210,18 +211,18 @@ await check('the utilities bar keeps the link beside the policy trigger', async 
   const withPolicy = await render('sections/footer-utilities.liquid', {
     settings: schemaDefaults,
     section: { blocks: [{ type: 'footer-copyright' }, { type: 'footer-policy-list' }, { type: 'social-links' }], settings: {} },
-    fixtureBlocks: '<div class="copyright">©</div>',
+    fixtureBlocks: `<div class="copyright">©</div>${legalHtml}<div class="social-icons__wrapper">●</div>`,
   });
   assert.match(withPolicy, /utilities--blocks-3/);
   assert.match(withPolicy, /data-testid="footer-utilities"/);
-  assert.doesNotMatch(withPolicy, /data-am-withdrawal-link/);
-  const withoutPolicy = await render('sections/footer-utilities.liquid', {
-    settings: schemaDefaults,
-    section: { blocks: [{ type: 'footer-copyright' }, { type: 'social-links' }], settings: {} },
-    fixtureBlocks: '<div class="copyright">©</div>',
+  assert.equal((withPolicy.match(/data-am-withdrawal-link/g) || []).length, 1);
+  assert.equal((withPolicy.match(/BOTÓN DE ARREPENTIMIENTO/g) || []).length, 1);
+  const hiddenBar = await render('sections/footer-utilities.liquid', {
+    settings: { ...schemaDefaults, am_withdrawal_enabled: false },
+    section: { blocks: [{ type: 'footer-copyright' }, { type: 'footer-policy-list' }, { type: 'social-links' }], settings: {} },
+    fixtureBlocks: `<div class="copyright">©</div>${hidden}<div class="social-icons__wrapper">●</div>`,
   });
-  assert.match(withoutPolicy, /utilities--blocks-3/);
-  assert.match(withoutPolicy, /data-am-withdrawal-link/);
+  assert.equal((hiddenBar.match(/data-am-withdrawal-link/g) || []).length, 0);
 });
 
 const chromePath = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/local/bin/google-chrome', '/usr/bin/chromium'].find((candidate) => fs.existsSync(candidate));

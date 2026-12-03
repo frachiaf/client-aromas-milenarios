@@ -6,6 +6,14 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 
 ## Unreleased
 
+### Corregido
+
+- Objetivo (2026-12-03): dejar un solo enlace de arrepentimiento, el que está junto a «Términos y políticas».
+- Archivos: `sections/footer-utilities.liquid`, `docs/theme-architecture.md`, `tests/am-withdrawal.test.mjs` y este changelog.
+- Impacto: `footer-utilities` ya no imprime el snippet después de los bloques. El enlace queda solo dentro de `footer-policy-list`, con la misma tipografía y alineación. Desaparece la segunda línea debajo de la barra, en escritorio a la izquierda y en móvil centrada. El checkbox del grupo Arrepentimiento sigue apagándolo. No se editó `settings_data.json` ni `footer-group.json`.
+- Validación: `node tests/am-withdrawal.test.mjs` aprobó 12 comprobaciones. La barra con el bloque de políticas contiene un solo `data-am-withdrawal-link`. `footer-utilities` y `footer` no renderizan el snippet. Con el checkbox apagado, el enlace no aparece. No se publicó el theme.
+- Reversión: volver a renderizar el snippet al final de `footer-utilities` duplica el enlace. No hay migración de datos.
+
 ### Modificado
 
 - Objetivo (2026-12-03): mover el enlace de arrepentimiento a la barra inferior del footer y quitar la pastilla de arriba.

@@ -2785,5 +2785,28 @@
         "info": "t:am_commerce.override_info"
       }
     ]
+  },
+  {
+    "name": "t:am_withdrawal.settings_name",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "t:am_withdrawal.settings_info"
+      },
+      {
+        "type": "text",
+        "id": "am_withdrawal_label",
+        "label": "t:am_withdrawal.label",
+        "info": "t:am_withdrawal.label_info",
+        "default": "BOTÓN DE ARREPENTIMIENTO"
+      },
+      {
+        "type": "text",
+        "id": "am_withdrawal_url",
+        "label": "t:am_withdrawal.url",
+        "info": "t:am_withdrawal.url_info",
+        "default": "/pages/arrepentimiento"
+      }
+    ]
   }
 ]

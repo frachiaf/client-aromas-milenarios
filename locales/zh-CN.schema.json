@@ -8,6 +8,15 @@
  * ------------------------------------------------------------
  */
 {
+  "am_withdrawal": {
+    "settings_name": "Withdrawal",
+    "settings_info": "The link is shown in the footer on every page, including the home page. It does not depend on a menu. The default label is the one required by the regulation.",
+    "label": "Link text",
+    "label_info": "The regulation requires this exact text: BOTÓN DE ARREPENTIMIENTO.",
+    "url": "Page URL",
+    "url_info": "An internal path, such as /pages/arrepentimiento, or an http(s) URL. If it is empty or invalid, /pages/arrepentimiento is used.",
+    "intro": "Explanatory text"
+  },
   "am_product_images": {
     "settings_name": "Product images",
     "cards_darken": "Blend card images with the background",

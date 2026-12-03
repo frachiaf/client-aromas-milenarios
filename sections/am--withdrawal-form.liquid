@@ -1,0 +1,486 @@
+{% liquid
+  assign form_id = 'AmWithdrawal-' | append: section.id
+  assign title_id = 'AmWithdrawal-title-' | append: section.id
+  assign error_id = 'AmWithdrawal-error-' | append: section.id
+%}
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<div
+  class="section section--page-width color-{{ section.settings.color_scheme }} spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  {{ section.shopify_attributes }}
+>
+  <div class="am-withdrawal" data-am-withdrawal>
+    <h1 id="{{ title_id }}" class="am-withdrawal__title">
+      {%- if page.title != blank -%}
+        {{- page.title | escape -}}
+      {%- else -%}
+        {{- 'am_withdrawal.heading' | t -}}
+      {%- endif -%}
+    </h1>
+
+    {%- if section.settings.intro != blank -%}
+      <div class="am-withdrawal__intro rte">{{ section.settings.intro }}</div>
+    {%- else -%}
+      <p class="am-withdrawal__intro">{{ 'am_withdrawal.intro' | t }}</p>
+    {%- endif -%}
+
+    {% form 'contact', id: form_id, class: 'am-withdrawal__form' %}
+      <input type="hidden" name="contact[Tipo]" value="Arrepentimiento">
+      <input type="hidden" name="contact[Codigo de solicitud]" value="" data-am-withdrawal-code>
+      <input type="hidden" name="contact[body]" value="" data-am-withdrawal-body>
+
+      {%- if form.posted_successfully? -%}
+        <div
+          class="am-withdrawal__success"
+          role="status"
+          tabindex="-1"
+          data-am-withdrawal-success
+        >
+          <p>{{ 'am_withdrawal.success_intro' | t }}</p>
+          <p class="am-withdrawal__code" data-am-withdrawal-code-line hidden>
+            <span>{{ 'am_withdrawal.code_label' | t }}</span>
+            <strong data-am-withdrawal-code-value translate="no"></strong>
+          </p>
+          <p>{{ 'am_withdrawal.success_mail' | t }}</p>
+          <p data-am-withdrawal-code-missing>{{ 'am_withdrawal.success_missing' | t }}</p>
+        </div>
+      {%- else -%}
+        {% liquid
+          assign am_name_invalid = false
+          assign am_email_invalid = false
+          if form.errors
+            if form.errors contains 'name'
+              assign am_name_invalid = true
+            endif
+            if form.errors contains 'email'
+              assign am_email_invalid = true
+            endif
+          endif
+        %}
+        <div class="visually-hidden" aria-live="polite" data-am-withdrawal-live></div>
+
+        {%- if form.errors -%}
+          <div
+            class="am-withdrawal__alert"
+            id="{{ error_id }}"
+            role="alert"
+            tabindex="-1"
+            autofocus
+          >
+            <p class="am-withdrawal__alert-title">{{ 'am_withdrawal.error_heading' | t }}</p>
+            <ul>
+              {%- for field in form.errors -%}
+                <li>
+                  {{- form.errors.translated_fields[field] | capitalize }}
+                  {{ form.errors.messages[field] -}}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        <p
+          class="am-withdrawal__alert"
+          id="AmWithdrawal-client-{{ section.id }}"
+          role="alert"
+          tabindex="-1"
+          data-am-withdrawal-client-error
+          hidden
+        >
+          {{- 'am_withdrawal.code_error' | t -}}
+        </p>
+
+        <div class="am-withdrawal__field">
+          <label class="am-withdrawal__label" for="AmWithdrawal-name-{{ section.id }}">
+            {{- 'am_withdrawal.name' | t -}}
+            <span aria-hidden="true">*</span>
+            <span class="visually-hidden">{{ 'am_withdrawal.required' | t }}</span>
+          </label>
+          <input
+            class="am-withdrawal__input"
+            id="AmWithdrawal-name-{{ section.id }}"
+            type="text"
+            name="contact[name]"
+            autocomplete="name"
+            autocapitalize="words"
+            enterkeyhint="next"
+            maxlength="120"
+            required
+            aria-invalid="{% if am_name_invalid %}true{% else %}false{% endif %}"
+            data-error="AmWithdrawal-name-error-{{ section.id }}"
+            data-am-withdrawal-field="name"
+            value="{% if form.name %}{{ form.name | escape }}{% endif %}"
+          >
+          <span class="am-withdrawal__hint" id="AmWithdrawal-name-error-{{ section.id }}">
+            {{- 'am_withdrawal.name_error' | t -}}
+          </span>
+        </div>
+
+        <div class="am-withdrawal__field">
+          <label class="am-withdrawal__label" for="AmWithdrawal-email-{{ section.id }}">
+            {{- 'am_withdrawal.email' | t -}}
+            <span aria-hidden="true">*</span>
+            <span class="visually-hidden">{{ 'am_withdrawal.required' | t }}</span>
+          </label>
+          <input
+            class="am-withdrawal__input"
+            id="AmWithdrawal-email-{{ section.id }}"
+            type="email"
+            name="contact[email]"
+            autocomplete="email"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="next"
+            maxlength="254"
+            required
+            aria-invalid="{% if am_email_invalid %}true{% else %}false{% endif %}"
+            {% if am_email_invalid %}
+              aria-describedby="{{ error_id }}"
+            {% endif %}
+            data-error="AmWithdrawal-email-error-{{ section.id }}"
+            data-am-withdrawal-field="email"
+            value="{% if form.email %}{{ form.email | escape }}{% endif %}"
+          >
+          <span class="am-withdrawal__hint" id="AmWithdrawal-email-error-{{ section.id }}">
+            {{- 'am_withdrawal.email_error' | t -}}
+          </span>
+        </div>
+
+        <div class="am-withdrawal__field">
+          <label class="am-withdrawal__label" for="AmWithdrawal-phone-{{ section.id }}">
+            {{- 'am_withdrawal.phone' | t -}}
+            <span class="am-withdrawal__optional">{{ 'am_withdrawal.optional' | t }}</span>
+          </label>
+          <input
+            class="am-withdrawal__input"
+            id="AmWithdrawal-phone-{{ section.id }}"
+            type="tel"
+            name="contact[phone]"
+            autocomplete="tel"
+            inputmode="tel"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="next"
+            maxlength="40"
+            aria-invalid="false"
+            data-am-withdrawal-field="phone"
+            value="{% if form.phone %}{{ form.phone | escape }}{% endif %}"
+          >
+        </div>
+
+        <div class="am-withdrawal__field">
+          <label class="am-withdrawal__label" for="AmWithdrawal-order-{{ section.id }}">
+            {{- 'am_withdrawal.order' | t -}}
+            <span aria-hidden="true">*</span>
+            <span class="visually-hidden">{{ 'am_withdrawal.required' | t }}</span>
+          </label>
+          <input
+            class="am-withdrawal__input"
+            id="AmWithdrawal-order-{{ section.id }}"
+            type="text"
+            name="contact[Numero de pedido]"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="next"
+            maxlength="40"
+            required
+            aria-invalid="false"
+            data-error="AmWithdrawal-order-error-{{ section.id }}"
+            data-am-withdrawal-field="order"
+          >
+          <span class="am-withdrawal__hint" id="AmWithdrawal-order-error-{{ section.id }}">
+            {{- 'am_withdrawal.order_error' | t -}}
+          </span>
+        </div>
+
+        <div class="am-withdrawal__field">
+          <label class="am-withdrawal__label" for="AmWithdrawal-products-{{ section.id }}">
+            {{- 'am_withdrawal.products' | t -}}
+            <span class="am-withdrawal__optional">{{ 'am_withdrawal.optional' | t }}</span>
+          </label>
+          <textarea
+            class="am-withdrawal__input am-withdrawal__input--text"
+            id="AmWithdrawal-products-{{ section.id }}"
+            name="contact[Productos a devolver]"
+            rows="4"
+            maxlength="1000"
+            aria-invalid="false"
+            data-am-withdrawal-field="products"
+          ></textarea>
+        </div>
+
+        <div class="am-withdrawal__field">
+          <label class="am-withdrawal__label" for="AmWithdrawal-comment-{{ section.id }}">
+            {{- 'am_withdrawal.comment' | t -}}
+            <span class="am-withdrawal__optional">{{ 'am_withdrawal.optional' | t }}</span>
+          </label>
+          <textarea
+            class="am-withdrawal__input am-withdrawal__input--text"
+            id="AmWithdrawal-comment-{{ section.id }}"
+            name="contact[Comentario]"
+            rows="4"
+            maxlength="2000"
+            aria-invalid="false"
+            data-am-withdrawal-field="comment"
+          ></textarea>
+        </div>
+
+        <button class="am-withdrawal__submit" type="submit">
+          {{- 'am_withdrawal.submit' | t -}}
+        </button>
+      {%- endif -%}
+    {% endform %}
+
+    <noscript>
+      <p class="am-withdrawal__alert">{{ 'am_withdrawal.noscript' | t }}</p>
+    </noscript>
+  </div>
+</div>
+
+<script type="module">
+  import { initWithdrawal } from '@theme/am-withdrawal';
+  initWithdrawal();
+</script>
+
+{% stylesheet %}
+  .am-withdrawal {
+    width: min(100%, 40rem);
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .am-withdrawal__title {
+    margin: 0;
+    font-family: var(--font-heading--family);
+    font-style: var(--font-heading--style);
+    font-weight: var(--font-heading--weight);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    line-height: 1.15;
+    color: var(--color-foreground-heading, var(--color-foreground));
+    text-wrap: balance;
+  }
+
+  .am-withdrawal__intro {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-foreground);
+  }
+
+  .am-withdrawal__intro > :first-child {
+    margin-top: 0;
+  }
+
+  .am-withdrawal__intro > :last-child {
+    margin-bottom: 0;
+  }
+
+  .am-withdrawal__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .am-withdrawal__field {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+  }
+
+  .am-withdrawal__label {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--color-foreground);
+  }
+
+  .am-withdrawal__optional {
+    font-weight: 400;
+  }
+
+  .am-withdrawal__input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: 0.75rem 1rem;
+    font: inherit;
+    font-size: max(1rem, 1em);
+    line-height: 1.4;
+    color: var(--color-input-text);
+    background-color: var(--color-input-background);
+    border: var(--style-border-width-inputs) solid var(--color-input-border);
+    border-radius: var(--style-border-radius-inputs);
+  }
+
+  .am-withdrawal__input--text {
+    min-height: 8rem;
+    resize: vertical;
+  }
+
+  .am-withdrawal__input:focus-visible {
+    outline: 3px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+
+  .am-withdrawal__input:user-invalid {
+    border-color: var(--color-foreground);
+    border-width: 2px;
+  }
+
+  .am-withdrawal__hint {
+    display: none;
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: var(--color-foreground);
+  }
+
+  .am-withdrawal__input:user-invalid ~ .am-withdrawal__hint {
+    display: block;
+  }
+
+  .am-withdrawal__submit {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 20rem;
+    min-height: 48px;
+    padding: 12px 24px;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    cursor: pointer;
+    color: var(--color-primary-button-text);
+    background: var(--color-primary-button-background);
+    border: var(--style-border-width-primary, 1px) solid var(--color-primary-button-border, transparent);
+    border-radius: var(--style-border-radius-buttons-primary, 4px);
+  }
+
+  .am-withdrawal__submit:hover {
+    color: var(--color-primary-button-hover-text);
+    background: var(--color-primary-button-hover-background);
+    border-color: var(--color-primary-button-hover-border, transparent);
+  }
+
+  .am-withdrawal__submit:focus-visible {
+    outline: 3px solid var(--color-foreground);
+    outline-offset: 3px;
+  }
+
+  .am-withdrawal__alert,
+  .am-withdrawal__success {
+    margin: 0;
+    padding: 12px 16px;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--color-foreground);
+    border: 2px solid var(--color-foreground);
+    border-radius: var(--style-border-radius-inputs);
+  }
+
+  .am-withdrawal__alert-title,
+  .am-withdrawal__success p,
+  .am-withdrawal__code {
+    margin: 0;
+  }
+
+  .am-withdrawal__success p + p,
+  .am-withdrawal__alert-title + ul {
+    margin-top: 0.5rem;
+  }
+
+  .am-withdrawal__code {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .am-withdrawal__alert:focus-visible,
+  .am-withdrawal__success:focus-visible {
+    outline: 3px solid var(--color-foreground);
+    outline-offset: 3px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "AM Arrepentimiento",
+  "tag": "section",
+  "class": "am-withdrawal-section",
+  "enabled_on": {
+    "templates": ["page"]
+  },
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "t:am_withdrawal.intro",
+      "default": "<p>Si te arrepentiste de una compra, podés dejarla sin efecto dentro de los 10 días corridos desde que la hiciste o desde que te la entregaron, lo que ocurra último. No hace falta que te registres ni que inicies sesión. Completá este formulario y te respondemos por mail dentro de las 24 horas, con el código de tu solicitud.</p>"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "t:settings.left",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "t:settings.right",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "AM Arrepentimiento",
+      "category": "t:categories.forms"
+    }
+  ]
+}
+{% endschema %}

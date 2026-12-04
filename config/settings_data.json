@@ -52,7 +52,7 @@
     "am_correo_branch_notice_hint": "",
     "am_drawer_width": 36,
     "am_drawer_upsell_enabled": true,
-    "am_drawer_upsell_collection": "cremas",
+    "am_drawer_upsell_collection": "upsells-carrito",
     "am_drawer_upsell_heading": "Milenarios que gustan..",
     "am_drawer_upsell_sort": "price-ascending",
     "icon_stroke": "default",

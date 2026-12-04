@@ -84,12 +84,13 @@
     "am_progress_1_label": "1er Regalo",
     "am_progress_1_product": "regalo-1",
     "am_progress_2_enabled": true,
-    "am_progress_2_threshold": 100000,
-    "am_progress_2_label": "2do Regalo",
-    "am_progress_2_product": "shampoo",
+    "am_progress_2_threshold": 125000,
+    "am_progress_2_label": "Envío Gratis",
+    "am_progress_2_product": "",
     "am_progress_3_enabled": true,
-    "am_progress_3_threshold": 125000,
-    "am_progress_3_label": "Envío Gratis",
+    "am_progress_3_threshold": 150000,
+    "am_progress_3_label": "2do Regalo",
+    "am_progress_3_product": "shampoo",
     "content_for_index": [],
     "blocks": {
       "12948015482042402483": {

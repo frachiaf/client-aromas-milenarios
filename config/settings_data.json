@@ -48,6 +48,7 @@
     "cart_type": "drawer",
     "cart_price_font": "accent",
     "auto_open_cart_drawer": true,
+    "am_correo_branch_notice_enabled": false,
     "am_correo_branch_notice_hint": "",
     "am_drawer_width": 36,
     "am_drawer_upsell_enabled": true,

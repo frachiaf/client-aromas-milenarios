@@ -86,7 +86,7 @@
     "am_progress_2_enabled": true,
     "am_progress_2_threshold": 100000,
     "am_progress_2_label": "2do Regalo",
-    "am_progress_2_product": "shampoo-reparador",
+    "am_progress_2_product": "shampoo",
     "am_progress_3_enabled": true,
     "am_progress_3_threshold": 125000,
     "am_progress_3_label": "Envío Gratis",

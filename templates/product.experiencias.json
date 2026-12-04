@@ -1601,6 +1601,7 @@
       "name": "t:am_pdp.manual_reviews",
       "settings": {
         "heading": "Lo que dicen nuestros clientes",
+        "image": "shopify://shop_images/grok-image-a4801353-48de-494e-a449-5eb44f26753f.jpg",
         "verified_label": "Cliente verificado",
         "section_width": "page-width",
         "color_scheme": "",

@@ -319,7 +319,7 @@
                         "modal_color_scheme": "",
                         "modal_border_radius": 50,
                         "show_modal_border": true,
-                        "image": "shopify://shop_images/grok-image-0119c1f7-3c4f-4813-bf49-eeaaecc72c86.jpg",
+                        "image": "{{ closest.product.metafields.custom.foto_incluye_experiencia.value }}",
                         "content": "<h3>Texto de Prueba</h3><p>Texto de prueba</p>",
                         "modal_text_alignment": "center"
                       },

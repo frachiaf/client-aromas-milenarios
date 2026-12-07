@@ -407,7 +407,7 @@
           "settings": {
             "text": "{{ closest.collection.description }}",
             "width": "100%",
-            "max_width": "narrow",
+            "max_width": "normal",
             "alignment": "center",
             "type_preset": "h4",
             "font": "var(--font-body--family)",

@@ -8,6 +8,13 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "settings_name": "Prix par virement bancaire",
+    "enabled": "Afficher le prix par virement bancaire",
+    "discount": "Pourcentage de remise",
+    "label": "Libellé",
+    "default_label": "par virement bancaire"
+  },
   "am_faq": {
     "introduction": "Introduction",
     "question": "Question",

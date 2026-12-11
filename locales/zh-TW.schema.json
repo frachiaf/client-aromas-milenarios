@@ -8,6 +8,13 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "settings_name": "銀行轉帳價格",
+    "enabled": "顯示銀行轉帳價格",
+    "discount": "折扣百分比",
+    "label": "標籤",
+    "default_label": "透過銀行轉帳"
+  },
   "am_faq": {
     "introduction": "簡介",
     "question": "問題",

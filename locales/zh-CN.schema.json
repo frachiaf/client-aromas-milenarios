@@ -8,6 +8,13 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "settings_name": "银行转账价格",
+    "enabled": "显示银行转账价格",
+    "discount": "折扣百分比",
+    "label": "标签",
+    "default_label": "通过银行转账"
+  },
   "am_faq": {
     "introduction": "简介",
     "question": "问题",

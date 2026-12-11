@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "bij bankoverschrijving",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "Vanaf {{ price }} {{ label }}",
+    "cart": "Totaal {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Home",
     "breadcrumb_navigation": "Broodkruimelpad",

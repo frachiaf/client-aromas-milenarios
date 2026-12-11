@@ -8,6 +8,13 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "settings_name": "Preço por transferência bancária",
+    "enabled": "Mostrar preço por transferência bancária",
+    "discount": "Porcentagem de desconto",
+    "label": "Rótulo",
+    "default_label": "por transferência bancária"
+  },
   "am_faq": {
     "introduction": "Introdução",
     "question": "Pergunta",

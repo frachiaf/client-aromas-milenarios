@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "khi chuyển khoản ngân hàng",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "Từ {{ price }} {{ label }}",
+    "cart": "Tổng cộng {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Trang chủ",
     "breadcrumb_navigation": "Đường dẫn điều hướng",

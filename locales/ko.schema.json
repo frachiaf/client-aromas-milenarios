@@ -8,6 +8,13 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "settings_name": "계좌 이체 가격",
+    "enabled": "계좌 이체 가격 표시",
+    "discount": "할인율",
+    "label": "라벨",
+    "default_label": "계좌 이체 시"
+  },
   "am_faq": {
     "introduction": "소개",
     "question": "질문",

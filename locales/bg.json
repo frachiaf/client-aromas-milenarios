@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "при банков превод",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "От {{ price }} {{ label }}",
+    "cart": "Общо {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Начало",
     "breadcrumb_navigation": "Навигационна пътека",

@@ -23,8 +23,11 @@ const chromePath = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/A
 assert.ok(chromePath, 'Set CHROME_PATH to a Chromium browser.');
 const output = fs.mkdtempSync(path.join(os.tmpdir(), 'am-commerce-qa-'));
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-const json = (text) => JSON.parse(text.replace(/\/\*[\s\S]*?\*\//g, ''));
+const json = (text) => JSON.parse(text.replace(/^\s*\/\*[\s\S]*?\*\//, '').replace(/^\s*\/\/.*$/gm, ''));
 const translations = json(read('locales/es.json'));
+const englishTranslations = json(read('locales/en.default.json'));
+const schemaTranslations = json(read('locales/es.schema.json'));
+const translatedKey = (locale, key) => key.split('.').reduce((value, part) => value?.[part], locale);
 const clean = (text) => text.replace(/{%-?\s*(doc|stylesheet|schema|javascript)\s*-?%}[\s\S]*?{%-?\s*end\1\s*-?%}/g, '').replace(/{%\s*#[\s\S]*?%}/g, '');
 const css = (file) => read(file).match(/{% stylesheet %}([\s\S]*?){% endstylesheet %}/)?.[1] || '';
 const defaults = (file) => Object.fromEntries(JSON.parse(read(file).match(/{% schema %}([\s\S]*?){% endschema %}/)[1]).settings.filter((s) => s.id).map((s) => [s.id, s.default]));
@@ -56,8 +59,9 @@ engine.registerTag('paginate', {
   *render(context) { return yield this.liquid.renderer.renderTemplates(this.templates, context); },
 });
 engine.registerTag('content_for', { parse(token) { this.isBlocks = token.args.trim().startsWith("'blocks'"); }, render(context) { return this.isBlocks ? context.get(['fixtureBlocks']) || '' : ''; } });
-engine.registerFilter('t', (key, ...args) => {
-  let value = key.split('.').reduce((o, k) => o?.[k], translations) || key;
+engine.registerFilter('t', function (key, ...args) {
+  const locale = this.context.get(['fixtureLocale']) === 'en' ? englishTranslations : translations;
+  let value = translatedKey(locale, key) || key;
   for (const [k, v] of args.filter(Array.isArray)) value = value.replaceAll('{{ ' + k + ' }}', String(v));
   return value;
 });
@@ -99,7 +103,11 @@ let galleryImageRequests = [], galleryVideo;
 let items = [], serial = 0, writes = [], failNext = '', nullSections = false, delayNext = 0, discount = 0;
 let activeCartRequests = 0, maxActiveCartRequests = 0, failCartReads = 0, cartReadCount = 0;
 let current = new URLSearchParams();
-const settings = Object.fromEntries(json(read('config/settings_schema.json')).flatMap((g) => g.settings || []).filter((s) => s.id).map((s) => [s.id, s.default]));
+const themeSchema = json(read('config/settings_schema.json'));
+const settings = Object.fromEntries(themeSchema.flatMap((group) => group.settings || []).filter((setting) => setting.id).map((setting) => {
+  const value = setting.default;
+  return [setting.id, typeof value === 'string' && value.startsWith('t:') ? translatedKey(schemaTranslations, value.slice(2)) : value];
+}));
 async function assertProductUpsellLiquid() {
   const target = products.get(2);
   const source = { ...products.get(1), metafields: { custom: {
@@ -166,6 +174,36 @@ function context(extra = {}) {
   return { settings, cart: cart(), shop: { currency: 'USD', customer_accounts_enabled: false }, request: { design_mode: current.has('editor') },
     template: { name: current.get('view') === 'page' ? 'cart' : 'index' }, routes: { cart_url: '/cart', all_products_collection_url: '/collections/all' }, ...extra };
 }
+async function assertTransferPriceLiquid() {
+  const group = themeSchema.find(({ name }) => name === 't:am_transfer_price.settings_name');
+  const [enabled, discountSetting, label] = group.settings;
+  assert.equal(enabled.default, true);
+  assert.deepEqual(
+    [discountSetting.type, discountSetting.min, discountSetting.max, discountSetting.step, discountSetting.default],
+    ['range', 1, 50, 1, 10],
+  );
+  assert.equal(translatedKey(schemaTranslations, label.default.slice(2)), 'con transferencia');
+
+  const transfer = (price, options = {}, extra = {}) => render('snippets/am--transfer-price.liquid', context({
+    price, ...extra, settings: { ...settings, ...options },
+  }));
+  assert.match(await transfer(125005), /\$1125\.05 con transferencia/);
+  assert.match(await transfer(150, { am_transfer_price_discount: 1 }), /\$1\.49 con transferencia/);
+  assert.match(await transfer(150, { am_transfer_price_discount: 50 }), /\$0\.75 con transferencia/);
+  assert.match(await transfer(999, { am_transfer_price_label: ' por transferencia & más ' }, { is_cart: true }),
+    /Total por transferencia &amp; más: \$8\.99/);
+  assert.match(await transfer(1000, { am_transfer_price_label: ' ' }, { fixtureLocale: 'en', is_from_price: true }),
+    /From \$9\.00 with bank transfer/);
+  assert.equal((await transfer(1000, { am_transfer_price_enabled: false })).trim(), '');
+  assert.equal((await transfer(0)).trim(), '');
+  assert.equal((await transfer(undefined)).trim(), '');
+
+  const sale = products.get(5);
+  const productPrice = await render('snippets/price.liquid', context({ product_resource: sale }));
+  assert.match(productPrice, /ref="priceContainer"[\s\S]*\$\s*12\.50[\s\S]*\$7\.88 con transferencia/);
+  assert.doesNotMatch(await render('snippets/price.liquid', context()), /am-transfer-price/);
+}
+await assertTransferPriceLiquid();
 async function assertCorreoNotice() {
   assert.equal(settings.am_correo_branch_notice_enabled, true);
   add(1);
@@ -255,6 +293,47 @@ async function upsellSection(order) {
   if (order === 'price-descending') sorted = [...sorted].sort((a, b) => b.price - a.price);
   return `<div id="shopify-section-am--cart-upsell" class="shopify-section">${await render('sections/am--cart-upsell.liquid', context({ section: { id: 'am--cart-upsell', settings: {} }, collection: { ...upsellCollection, products: sorted } }))}</div>`;
 }
+function transferProduct(id = 30) {
+  const item = product(30, 1025);
+  const first = item.selected_or_first_available_variant;
+  const variants = [
+    first,
+    { ...first, id: 31, price: 701, compare_at_price: 1400 },
+    { ...first, id: 32, price: 0 },
+  ];
+  return { ...item, variants, selected_or_first_available_variant: variants.find((variant) => variant.id === id) };
+}
+
+function transferPriceBlock(item, template) {
+  return render('blocks/price.liquid', context({
+    product: item, closest: { product: item }, template: { name: template },
+    block: { id: 'transfer-price', settings: { show_sale_price_first: true }, shopify_attributes: '' },
+  }));
+}
+
+async function transferStorefront() {
+  const item = transferProduct();
+  const pdpPrice = await transferPriceBlock(item, 'product');
+  const card = await render('snippets/product-card.liquid', context({
+    product: item, card_style: 'original', children: await transferPriceBlock(item, 'collection'),
+    block: { id: 'transfer-card', settings: {}, shopify_attributes: '' },
+  }));
+  const predictive = await render('snippets/predictive-search-products-list.liquid', context({
+    title: 'Productos', products: [item],
+  }));
+  const wall = { handle: 'fixtures', title: 'Aromas', url: '/collections/fixtures', products: [item] };
+  const virtualStore = await render('sections/am-virtual-store.liquid', context({
+    collection: wall,
+    section: { id: 'transfer-virtual-store', settings: { ...defaults('sections/am-virtual-store.liquid'),
+      collection_list: [wall], arrow_position: 'bottom', quick_buy: false } },
+  }));
+  const styles = ['snippets/am--transfer-price.liquid', 'snippets/resource-card.liquid', 'sections/am-virtual-store.liquid'].map(css).join('\n');
+  return '<style>:root{--font-size--xs:13px;--opacity-subdued-text:.7;--margin-3xs:4px}' +
+    '#transfer-card,#predictive-search-products{width:min(10rem,100%)}#predictive-search-products ul{padding:0}' + styles + '</style>' +
+    '<script type="module" src="/assets/product-price.js"></script>' +
+    '<div id="transfer-pdp" class="shopify-section"><span data-product-id="30"></span>' + pdpPrice + '</div>' +
+    '<div id="transfer-card">' + card + '</div>' + predictive + virtualStore;
+}
 async function productGallery(id, variantId = id) {
   const original = products.get(id);
   const count = Number(current.get('media_count') || 3);
@@ -278,7 +357,10 @@ const styles = ['snippets/accordion-custom-component.liquid', 'snippets/header-a
   'snippets/slideshow-slide.liquid', 'snippets/slideshow-arrows.liquid', 'snippets/slideshow-arrow.liquid', 'snippets/slideshow-controls.liquid', 'snippets/product-media.liquid', 'snippets/video.liquid', 'snippets/product-media-gallery-content-styles.liquid', 'snippets/quick-add-modal-styles.liquid', 'blocks/am--media-carousel-card.liquid', 'sections/am--media-product-carousel.liquid', 'sections/product-hotspots.liquid'].map(css).join('\n') + ':root{--height-buy-buttons:48px;--icon-size-xs:16px;--icon-size-sm:20px;--icon-size-md:24px;--padding-2xs:6px;--margin-sm:12px;--margin-2xs:8px;--animation-speed:.25s;--animation-easing:ease;--animation-speed-fast:.15s;--layer-heightened:2;--quick-add-modal-width:min(54rem,96vw);--quick-add-modal-height:min(38.5rem,96vh);--quick-add-modal-gallery-width:24rem}';
 const imports = JSON.parse(read('snippets/scripts.liquid').match(/<script type="importmap">([\s\S]*?)<\/script>/)[1].replace(/\{\{\s*'([^']+)'\s*\|\s*asset_url\s*\}\}/g, '/assets/$1'));
 async function page() {
-  const pdp = current.has('gallery') && !current.has('mixed_media') && current.get('media_count') !== '0' ? `<div id="fixture-pdp" class="shopify-section" style="max-width:400px">${await productGallery(3)}</div>` : '';
+  const pdp = current.has('transfer') ? await transferStorefront()
+    : current.has('gallery') && !current.has('mixed_media') && current.get('media_count') !== '0'
+      ? `<div id="fixture-pdp" class="shopify-section" style="max-width:400px">${await productGallery(3)}</div>`
+      : '';
   const cards = `<div class="fixture-cards">${await card()}${await card('original', 'original-test')}<div class="am-media-product-carousel__product-slide" style="--am-card-height:360px;--am-card-content-padding:16px">${await card('circular', 'carousel-test')}</div></div>`;
   const upsellStyles = ['snippets/am--cart-upsell.liquid', 'sections/am--cart-upsell.liquid'].filter((file) => fs.existsSync(path.join(root, file))).map(css).join('\n');
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/product-hotspot.css"><link rel="stylesheet" href="/assets/am--cart-upsell.css"><style>:root{--sidebar-width:480px;--page-margin:20px;--page-width:1200px;--spacing-scale:1;--color-background:#fff;--color-foreground:#222;--color-border:#ddd;--color-foreground-rgb:34 34 34;--color-primary-button-background:#624534;--color-primary-button-text:#fff;--button-size:40px;--button-size-md:44px;--minimum-touch-target:44px;--focus-outline-width:2px;--focus-outline-offset:3px;--padding-sm:12px;--padding-md:16px;--padding-lg:20px;--padding-xl:24px;--padding-2xl:28px;--gap-xl:24px;--gap-2xs:6px;--gap-xs:8px;--font-size--2xs:12px;--cart-font-size--sm:14px;--font-paragraph--family:Arial;--font-paragraph--size:16px;--font-paragraph--weight:400;--font-paragraph--line-height:1.4}body{margin:0;font-family:Arial}button{cursor:pointer}[hidden]{display:none!important}.fixture-cards{display:flex;overflow:auto;max-width:calc(100% - 48px);gap:24px;margin:24px}.fixture-cards>*{flex:0 0 230px}.fixture-cards product-card{width:230px}.cart-page{max-width:1200px;margin:auto}.section-product-hotspots{min-height:480px} ${styles} ${upsellStyles}</style><script>window.Shopify={designMode:false,routes:{root:'/'},locale:'es'};window.Theme={utilities:{},routes:{cart_url:'/cart',cart_add_url:'/cart/add.js',cart_change_url:'/cart/change',cart_update_url:'/cart/update'},translations:{cart_count:'Productos',added:'Agregado'}};</script><script type="importmap">${JSON.stringify(imports)}</script><script type="module" src="/assets/accordion-custom.js"></script><script type="module" src="/assets/cart-discount.js"></script><script type="module" src="/assets/product-card.js"></script><script type="module" src="/assets/slideshow.js"></script><script type="module" src="/assets/product-form.js"></script><script type="module" src="/assets/quick-add.js"></script><script type="module" src="/assets/media.js"></script><script type="module" src="/assets/am--cart-upsell.js"></script></head><body>${await section()}${await render('snippets/am--cart-features.liquid', context())}${await render('snippets/quick-add-modal.liquid', context())}${current.has('carousel') ? await mediaCarousel() : ''}${pdp}${cards}${await hotspots()}</body></html>`;
@@ -293,6 +375,16 @@ const server = http.createServer(async (req, res) => {
       if (url.searchParams.has('section_id')) return res.end(await section());
       current = url.searchParams;
       return res.end(await page());
+    }
+    if (url.pathname === '/transfer-variant') {
+      res.setHeader('Content-Type', 'text/html');
+      const item = transferProduct(Number(url.searchParams.get('variant')));
+      if (url.searchParams.has('card')) {
+        return res.end(await render('sections/section-rendering-product-card.liquid', context({
+          product: item, template: { name: 'product' }, settings: { ...settings, transition_to_main_product: false },
+        })));
+      }
+      return res.end(await transferPriceBlock(item, 'product'));
     }
     if (url.pathname === '/cart.js') { cartReadCount++; if(failCartReads>0){failCartReads--;res.writeHead(503);return res.end('{}')} res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify(cart())); }
     if (url.pathname === upsellCollection.url && url.searchParams.get('section_id') === 'am--cart-upsell') {
@@ -1070,8 +1162,101 @@ try {
     await check('page cart mode retains global gift guards without a cart section', '(async()=>{const m=await import("@theme/am-tier-gifts");return m.hasTierGifts() && m.isReservedProduct(20)})()');
     Object.assign(settings,saved); for(const slot of [1,2,3])delete settings['am_progress_'+slot+'_product'];items=previousItems;discount=0;
   };
+  async function transferPriceChecks() {
+    const originalLabel = settings.am_transfer_price_label;
+    const originalDrawerDiscount = settings.am_drawer_show_discount;
+    settings.am_drawer_show_discount = true;
+    try {
+      await load('transfer');
+      const selector = (surface) => JSON.stringify(surface + ' .am-transfer-price');
+      const text = (surface) => `document.querySelector(${selector(surface)})?.textContent.trim()`;
+      const checkPrice = (surface, expected) => check(surface + ' shows ' + expected, `${text(surface)}===${JSON.stringify(expected)}`);
+      const changeVariant = async (surface, variant, card = false) => {
+        const endpoint = '/transfer-variant?variant=' + variant + (card ? '&card' : '');
+        await evaluate(`(async()=>{
+          const response=await fetch(${JSON.stringify(endpoint)});
+          if(!response.ok) throw new Error(await response.text());
+          const html=new DOMParser().parseFromString(await response.text(),'text/html');
+          const {VariantUpdateEvent}=await import('@theme/events');
+          document.querySelector(${JSON.stringify(surface)}).dispatchEvent(
+            new VariantUpdateEvent({id:'${variant}',available:true},'fixture',{html,productId:'30'})
+          );
+        })()`);
+      };
+      await wait("customElements.get('product-price')");
+      await checkPrice('#transfer-pdp', '$9.23 con transferencia');
+      await checkPrice('#transfer-card', '$9.23 con transferencia');
+      await checkPrice('#predictive-search-products', '$9.23 con transferencia');
+      await checkPrice('.am-virtual-store .is-center', '$9.23 con transferencia');
+      await changeVariant('#transfer-pdp [data-product-id]', 31);
+      await checkPrice('#transfer-pdp', '$6.31 con transferencia');
+      await changeVariant('#transfer-card product-card', 31, true);
+      await checkPrice('#transfer-card', '$6.31 con transferencia');
+      await changeVariant('#transfer-pdp [data-product-id]', 32);
+      await check('a free variant removes the PDP transfer line', `!document.querySelector(${selector('#transfer-pdp')})`);
+      await changeVariant('#transfer-card product-card', 32, true);
+      await check('a free swatch removes the card transfer line', `!document.querySelector(${selector('#transfer-card')})`);
+      await changeVariant('#transfer-pdp [data-product-id]', 30);
+      await checkPrice('#transfer-pdp', '$9.23 con transferencia');
+
+      settings.am_transfer_price_label = 'con transferencia bancaria inmediata';
+      await load('transfer');
+      for (const width of [320, 390, 1440]) {
+        await viewport(width);
+        await check('transfer copy wraps and fits cards and virtual store at ' + width, `[...document.querySelectorAll(
+          '#transfer-card .am-transfer-price, #predictive-search-products .am-transfer-price, .am-virtual-store .is-center .am-transfer-price'
+        )].filter(el=>el.clientWidth>0).length===3 && [...document.querySelectorAll(
+          '#transfer-card .am-transfer-price, #predictive-search-products .am-transfer-price, .am-virtual-store .is-center .am-transfer-price'
+        )].every(el=>{
+          const rect=el.getBoundingClientRect(),room=el.closest('[data-room]')?.getBoundingClientRect();
+          return el.scrollWidth<=el.clientWidth+1 && rect.left>=0 && rect.right<=innerWidth+1 && (!room || rect.bottom<=room.bottom+1);
+        })`);
+      }
+      settings.am_transfer_price_label = originalLabel;
+
+      for (const [view, width] of [['drawer', 390], ['page', 1440]]) {
+        discount = 0;
+        add(2, 3);
+        await viewport(width);
+        await load('transfer&view=' + view);
+        if (view === 'drawer') await openDrawer();
+        const summary = view === 'drawer' ? '.cart-drawer__summary' : '.cart-page__summary';
+        await checkPrice(summary, 'Total con transferencia: $40.50');
+        await evaluate('document.querySelector("cart-items-component").updateQuantity({line:1,quantity:4,action:"change"})');
+        await wait(`${text(summary)}==="Total con transferencia: $54.00"`);
+        await checkPrice(summary, 'Total con transferencia: $54.00');
+        await evaluate(`(()=>{
+          const input=document.querySelector('${summary} [name=discount]');
+          input.value='FIXTURE';
+          input.form.requestSubmit();
+        })()`);
+        await wait(`${text(summary)}==="Total con transferencia: $31.50"`);
+        await idle();
+        await checkPrice(summary, 'Total con transferencia: $31.50');
+        await evaluate('document.querySelector("cart-items-component").onLineItemRemove(1)');
+        await idle();
+        await wait(`!document.querySelector(${selector(summary)})`);
+        assert.equal(items.length, 0);
+        await check('empty ' + view + ' has no transfer line', `!document.querySelector(${selector(summary)})`);
+        discount = 0;
+        await evaluate('document.querySelector(".fixture-cards product-form-component form").requestSubmit()');
+        await wait(`${text(summary)}==="Total con transferencia: $9.00"`);
+        await idle();
+        await checkPrice(summary, 'Total con transferencia: $9.00');
+        items.length = 0;
+      }
+    } finally {
+      settings.am_transfer_price_label = originalLabel;
+      settings.am_drawer_show_discount = originalDrawerDiscount;
+      items.length = 0;
+      discount = 0;
+    }
+  }
+  const transferOnly = process.env.AM_QA_TRANSFER_ONLY;
+  const defaultSuite = !Object.keys(process.env).some((name) => name.startsWith('AM_QA_') && name.endsWith('_ONLY') && process.env[name]);
+  if (transferOnly || defaultSuite) await transferPriceChecks();
   if (process.env.AM_QA_BLEND_ONLY) await imageBlendChecks();
-  if (!process.env.AM_QA_BLEND_ONLY) {
+  if (!process.env.AM_QA_BLEND_ONLY && !transferOnly) {
   if (process.env.AM_QA_NUMBERED_ONLY || ![process.env.AM_QA_DETAILS_ONLY,process.env.AM_QA_HOTSPOTS_ONLY,process.env.AM_QA_DENSITY_ONLY,process.env.AM_QA_UPSELL_ONLY,process.env.AM_QA_EMPTY_ONLY,process.env.AM_QA_GALLERY_ONLY,process.env.AM_QA_PRODUCT_UPSELL_ONLY,process.env.AM_QA_TIERS_ONLY].some(Boolean)) await numberedSlideshowChecks();
   if (!process.env.AM_QA_NUMBERED_ONLY) {
   if (![process.env.AM_QA_DETAILS_ONLY,process.env.AM_QA_HOTSPOTS_ONLY,process.env.AM_QA_DENSITY_ONLY,process.env.AM_QA_UPSELL_ONLY,process.env.AM_QA_EMPTY_ONLY,process.env.AM_QA_GALLERY_ONLY,process.env.AM_QA_PRODUCT_UPSELL_ONLY].some(Boolean)) await tierGiftChecks();

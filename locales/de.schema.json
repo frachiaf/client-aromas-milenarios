@@ -8,6 +8,13 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "settings_name": "Preis bei Banküberweisung",
+    "enabled": "Preis bei Banküberweisung anzeigen",
+    "discount": "Rabatt in Prozent",
+    "label": "Beschriftung",
+    "default_label": "bei Banküberweisung"
+  },
   "am_faq": {
     "introduction": "Einleitung",
     "question": "Frage",

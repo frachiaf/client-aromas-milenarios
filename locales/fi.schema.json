@@ -8,6 +8,13 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "settings_name": "Hinta pankkisiirrolla",
+    "enabled": "Näytä hinta pankkisiirrolla",
+    "discount": "Alennusprosentti",
+    "label": "Teksti",
+    "default_label": "pankkisiirrolla"
+  },
   "am_faq": {
     "introduction": "Johdanto",
     "question": "Kysymys",

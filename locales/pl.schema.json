@@ -8,6 +8,13 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "settings_name": "Cena przy płatności przelewem",
+    "enabled": "Pokaż cenę przy płatności przelewem",
+    "discount": "Procent rabatu",
+    "label": "Etykieta",
+    "default_label": "przy płatności przelewem"
+  },
   "am_faq": {
     "introduction": "Wprowadzenie",
     "question": "Pytanie",

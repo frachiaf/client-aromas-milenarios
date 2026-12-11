@@ -1,0 +1,50 @@
+{%- doc -%}
+  Displays the estimated price when paying by bank transfer.
+
+  @param {number} price - Current price in Shopify currency subunits.
+  @param {boolean} [is_cart] - Shows the cart total wording.
+  @param {boolean} [is_from_price] - Preserves the starting-price wording on product cards.
+{%- enddoc -%}
+
+{%- if settings.am_transfer_price_enabled and price != blank and price > 0 -%}
+  {%- liquid
+    assign discount = settings.am_transfer_price_discount | default: 10
+    assign multiplier = 100 | minus: discount
+    assign transfer_price = price | times: multiplier | divided_by: 100.0 | round | money
+    assign label = settings.am_transfer_price_label | strip
+    if label == blank
+      assign label = 'am_transfer_price.default_label' | t
+    else
+      assign label = label | escape
+    endif
+
+    assign translation = 'am_transfer_price.product'
+    if is_cart
+      assign translation = 'am_transfer_price.cart'
+    elsif is_from_price
+      assign translation = 'am_transfer_price.from_price'
+    endif
+
+    assign text = translation | t: price: '__AM_TRANSFER_PRICE__', label: '__AM_TRANSFER_LABEL__'
+  -%}
+  <span class="am-transfer-price">
+    {{- text | replace: '__AM_TRANSFER_PRICE__', transfer_price | replace: '__AM_TRANSFER_LABEL__', label -}}
+  </span>
+{%- endif -%}
+
+{% stylesheet %}
+  .am-transfer-price {
+    display: block;
+    min-inline-size: 0;
+    margin-block-start: var(--margin-3xs);
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-subdued-text));
+    font-family: var(--font-body--family);
+    font-size: min(0.85em, var(--font-size--xs));
+    font-weight: var(--font-body--weight);
+    line-height: 1.35;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+{% endstylesheet %}

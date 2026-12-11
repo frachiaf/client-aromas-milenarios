@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "vid banköverföring",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "Från {{ price }} {{ label }}",
+    "cart": "Totalt {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Startsida",
     "breadcrumb_navigation": "Brödsmulor",

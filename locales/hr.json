@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "pri plaćanju bankovnim prijenosom",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "Od {{ price }} {{ label }}",
+    "cart": "Ukupno {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Početna",
     "breadcrumb_navigation": "Navigacijski put",

@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "prin transfer bancar",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "De la {{ price }} {{ label }}",
+    "cart": "Total {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Acasă",
     "breadcrumb_navigation": "Traseu de navigare",

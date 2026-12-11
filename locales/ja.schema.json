@@ -8,6 +8,13 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "settings_name": "銀行振込価格",
+    "enabled": "銀行振込価格を表示",
+    "discount": "割引率",
+    "label": "ラベル",
+    "default_label": "銀行振込で"
+  },
   "am_faq": {
     "introduction": "導入文",
     "question": "質問",

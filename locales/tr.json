@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "banka havalesiyle",
+    "product": "{{ label }} {{ price }}",
+    "from_price": "{{ label }} {{ price }}’dan başlayan fiyatlarla",
+    "cart": "{{ label }} toplam: {{ price }}"
+  },
   "am_seo": {
     "home": "Ana sayfa",
     "breadcrumb_navigation": "Gezinme yolu",

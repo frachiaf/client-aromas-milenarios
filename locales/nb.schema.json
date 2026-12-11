@@ -8,6 +8,13 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "settings_name": "Pris ved bankoverføring",
+    "enabled": "Vis pris ved bankoverføring",
+    "discount": "Rabattprosent",
+    "label": "Etikett",
+    "default_label": "ved bankoverføring"
+  },
   "am_faq": {
     "introduction": "Innledning",
     "question": "Spørsmål",

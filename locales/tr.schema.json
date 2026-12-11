@@ -8,6 +8,13 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "settings_name": "Banka havalesiyle fiyat",
+    "enabled": "Banka havalesiyle fiyatı göster",
+    "discount": "İndirim yüzdesi",
+    "label": "Etiket",
+    "default_label": "banka havalesiyle"
+  },
   "am_faq": {
     "introduction": "Giriş",
     "question": "Soru",

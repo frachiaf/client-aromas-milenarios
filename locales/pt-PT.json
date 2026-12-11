@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "por transferência bancária",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "A partir de {{ price }} {{ label }}",
+    "cart": "Total {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Início",
     "breadcrumb_navigation": "Percurso de navegação",

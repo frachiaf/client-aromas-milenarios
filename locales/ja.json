@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "銀行振込で",
+    "product": "{{ label }} {{ price }}",
+    "from_price": "{{ label }} {{ price }}から",
+    "cart": "{{ label }}の合計：{{ price }}"
+  },
   "am_seo": {
     "home": "ホーム",
     "breadcrumb_navigation": "パンくずリスト",

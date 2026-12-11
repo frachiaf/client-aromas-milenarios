@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "ved bankoverføring",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "Fra {{ price }} {{ label }}",
+    "cart": "Totalt {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Hjem",
     "breadcrumb_navigation": "Brødsmulesti",

@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "par virement bancaire",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "À partir de {{ price }} {{ label }}",
+    "cart": "Total {{ label }} : {{ price }}"
+  },
   "am_seo": {
     "home": "Accueil",
     "breadcrumb_navigation": "Fil d’Ariane",

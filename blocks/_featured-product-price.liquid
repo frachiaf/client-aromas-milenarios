@@ -37,7 +37,10 @@
   {{ block.shopify_attributes }}
 >
   {% if product.price_varies and has_swatches_only == false and price_min != blank %}
-    <span class="price">{{ display_price }}</span>
+    <div ref="priceContainer">
+      <span class="price">{{ display_price }}</span>
+      {% render 'am--transfer-price', price: product.price_min, is_from_price: true %}
+    </div>
   {% else %}
     {% render 'price',
       show_unit_price: true,

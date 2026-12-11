@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "通过银行转账",
+    "product": "{{ label }}支付 {{ price }}",
+    "from_price": "{{ label }}支付 {{ price }}起",
+    "cart": "{{ label }}支付合计：{{ price }}"
+  },
   "am_seo": {
     "home": "首页",
     "breadcrumb_navigation": "面包屑导航",

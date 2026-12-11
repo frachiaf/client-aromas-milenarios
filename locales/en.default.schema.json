@@ -13,6 +13,13 @@
     "question": "Question",
     "answer": "Answer"
   },
+  "am_transfer_price": {
+    "settings_name": "Bank transfer price",
+    "enabled": "Show bank transfer price",
+    "discount": "Discount percentage",
+    "label": "Label",
+    "default_label": "with bank transfer"
+  },
   "am_withdrawal": {
     "settings_name": "Withdrawal",
     "enabled": "Show the withdrawal link in the footer utilities bar",

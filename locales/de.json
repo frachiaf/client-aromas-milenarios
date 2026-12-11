@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "bei Banküberweisung",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "Ab {{ price }} {{ label }}",
+    "cart": "Gesamt {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Startseite",
     "breadcrumb_navigation": "Brotkrümelnavigation",

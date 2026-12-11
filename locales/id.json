@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "dengan transfer bank",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "Mulai dari {{ price }} {{ label }}",
+    "cart": "Total {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Beranda",
     "breadcrumb_navigation": "Jejak navigasi",

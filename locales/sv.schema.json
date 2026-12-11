@@ -8,6 +8,13 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "settings_name": "Pris vid banköverföring",
+    "enabled": "Visa pris vid banköverföring",
+    "discount": "Rabatt i procent",
+    "label": "Etikett",
+    "default_label": "vid banköverföring"
+  },
   "am_faq": {
     "introduction": "Inledning",
     "question": "Fråga",

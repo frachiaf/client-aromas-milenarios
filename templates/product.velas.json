@@ -1313,6 +1313,7 @@
             },
             "accordion_row_zEyGNb": {
               "type": "_accordion-row",
+              "disabled": true,
               "settings": {
                 "heading": "¿Alguna compra es final y no tiene devolución?",
                 "open_by_default": false,
@@ -1394,6 +1395,7 @@
             "accordion_row_c6UQiR": {
               "type": "_accordion-row",
               "name": "t:names.accordion_row",
+              "disabled": true,
               "settings": {
                 "heading": "¿Dónde se fabrican tus productos?",
                 "open_by_default": false,

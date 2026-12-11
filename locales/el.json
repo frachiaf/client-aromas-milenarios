@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "με τραπεζική μεταφορά",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "Από {{ price }} {{ label }}",
+    "cart": "Σύνολο {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Αρχική",
     "breadcrumb_navigation": "Διαδρομή πλοήγησης",

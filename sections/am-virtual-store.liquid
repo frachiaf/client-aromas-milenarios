@@ -160,6 +160,7 @@
                             {%- endif -%}
                             <span>{{ product.price | money }}</span>
                           </span>
+                          {% render 'am--transfer-price', price: product.price %}
                         </span>
                       </span>
                     </a>
@@ -262,7 +263,7 @@
     --am-gap: 24px;
     --am-vertical-space: 24px;
     --am-media-h: calc(var(--am-card-w) * 4 / 3);
-    --am-row-height: calc((var(--am-media-h) + 4.5rem) * 1.42);
+    --am-row-height: calc((var(--am-media-h) + 4.5rem + var(--am-transfer-caption-space, 0rem)) * 1.42);
     --am-align: calc(var(--am-vertical-space) + var(--am-media-h) * 1.42 / 2);
     position: relative;
     display: flex;
@@ -303,6 +304,10 @@
     overflow: hidden;
     cursor: grab;
     touch-action: pan-y;
+  }
+
+  .am-virtual-store:has(.am-transfer-price) {
+    --am-transfer-caption-space: 2.5rem;
   }
 
   .am-virtual-store.is-dragging .am-virtual-store__room {

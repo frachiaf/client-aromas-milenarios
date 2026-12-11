@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "계좌 이체 시",
+    "product": "{{ label }} {{ price }}",
+    "from_price": "{{ label }} {{ price }}부터",
+    "cart": "{{ label }} 합계: {{ price }}"
+  },
   "am_seo": {
     "home": "홈",
     "breadcrumb_navigation": "탐색 경로",

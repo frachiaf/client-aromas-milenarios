@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "pri plačilu z bančnim nakazilom",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "Od {{ price }} {{ label }}",
+    "cart": "Skupaj {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Domov",
     "breadcrumb_navigation": "Drobtinice",

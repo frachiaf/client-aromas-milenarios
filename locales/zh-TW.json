@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "透過銀行轉帳",
+    "product": "{{ label }}付款 {{ price }}",
+    "from_price": "{{ label }}付款 {{ price }}起",
+    "cart": "{{ label }}付款合計：{{ price }}"
+  },
   "am_seo": {
     "home": "首頁",
     "breadcrumb_navigation": "麵包屑導覽",

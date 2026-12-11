@@ -8,6 +8,13 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "settings_name": "Cena při platbě převodem",
+    "enabled": "Zobrazit cenu při platbě převodem",
+    "discount": "Procento slevy",
+    "label": "Popisek",
+    "default_label": "při platbě převodem"
+  },
   "am_faq": {
     "introduction": "Úvod",
     "question": "Otázka",

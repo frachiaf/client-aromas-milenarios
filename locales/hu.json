@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "banki átutalással",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "Már {{ price }}-tól {{ label }}",
+    "cart": "Összesen {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Kezdőlap",
     "breadcrumb_navigation": "Morzsanavigáció",

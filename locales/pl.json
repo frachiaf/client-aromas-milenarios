@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "przy płatności przelewem",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "Od {{ price }} {{ label }}",
+    "cart": "Razem {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Strona główna",
     "breadcrumb_navigation": "Ścieżka nawigacji",

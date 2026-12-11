@@ -264,11 +264,11 @@ export class ProductCard extends ProductCardLink {
    * @param {VariantUpdateEvent} event - The variant update event.
    */
   updatePrice(event) {
-    const priceContainer = this.querySelectorAll(`product-price [ref='priceContainer']`)[1];
     const newPriceElement = event.detail.data.html.querySelector(`product-price [ref='priceContainer']`);
+    if (!newPriceElement) return;
 
-    if (newPriceElement && priceContainer) {
-      morph(priceContainer, newPriceElement);
+    for (const priceContainer of this.querySelectorAll(`product-price [ref='priceContainer']`)) {
+      morph(priceContainer, /** @type {Element} */ (newPriceElement.cloneNode(true)));
     }
   }
 

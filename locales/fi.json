@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "pankkisiirrolla",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "Alkaen {{ price }} {{ label }}",
+    "cart": "Yhteensä {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Etusivu",
     "breadcrumb_navigation": "Murupolku",

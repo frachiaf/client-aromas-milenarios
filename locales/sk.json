@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "pri platbe prevodom",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "Od {{ price }} {{ label }}",
+    "cart": "Spolu {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Domov",
     "breadcrumb_navigation": "Navigačná cesta",

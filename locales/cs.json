@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "při platbě převodem",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "Od {{ price }} {{ label }}",
+    "cart": "Celkem {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Domů",
     "breadcrumb_navigation": "Drobečková navigace",

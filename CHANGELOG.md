@@ -6,6 +6,14 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 
 ## Unreleased
 
+### Añadido — Precio con transferencia
+
+- Objetivo (2026-12-11): mostrar el importe estimado por transferencia antes de comprar.
+- Archivos: `snippets/am--transfer-price.liquid`, precios de ficha y tarjetas, resumen de carrito, Tienda Virtual, ajuste global, locales, guía de arquitectura y `tests/am-commerce.test.mjs`.
+- Impacto: la línea se muestra en ficha, tarjetas de catálogo, búsqueda predictiva, recomendados, Tienda Virtual y ambos carritos. Usa el precio vigente de la variante o el total de productos después de descuentos. Los valores iniciales son activo, 10% y «con transferencia». El cálculo y el formato monetario se resuelven en Liquid. La presentación se actualiza con los refrescos de Pitch.
+- Validación: Shopify Theme Check finalizó sin errores y con las mismas 74 advertencias de `main` en CLI 5.2.4. El validador de Shopify aprobó 59 archivos. Chromium aprobó 23 comprobaciones del flujo y 70 de regresión del carrito. La vista previa de desarrollo confirmó los importes en ARS en ficha con dos variantes, colección, ambas búsquedas y carrito con y sin productos. Se usó una copia temporal para sortear un error previo de carga del snippet SEO. Queda pendiente verificar el guardado en el Theme Editor.
+- Reversión: apagar **Mostrar precio con transferencia** en Configuración del tema. La función es visual y no requiere una migración.
+
 ### Añadido
 
 - Objetivo (2026-12-11): preparar Preguntas frecuentes y consolidar los datos estructurados de la tienda para buscadores y lectores de Schema.org.

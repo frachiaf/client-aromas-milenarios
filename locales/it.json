@@ -8,6 +8,12 @@
  * ------------------------------------------------------------
  */
 {
+  "am_transfer_price": {
+    "default_label": "con bonifico bancario",
+    "product": "{{ price }} {{ label }}",
+    "from_price": "Da {{ price }} {{ label }}",
+    "cart": "Totale {{ label }}: {{ price }}"
+  },
   "am_seo": {
     "home": "Home",
     "breadcrumb_navigation": "Percorso di navigazione",

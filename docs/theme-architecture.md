@@ -62,6 +62,13 @@ layout/theme.liquid
 - Un setting global pertenece a `config/settings_schema.json`; uno de contexto pertenece al schema de la sección o bloque. No usar settings globales para resolver un caso exclusivo de un componente.
 - CSS y JS del componente deben coexistir con él mediante etiquetas Liquid cuando sea posible. En CSS/JS dentro de esas etiquetas no se evalúa Liquid; pasar valores mediante variables CSS, atributos o clases.
 
+### Precio con transferencia
+
+- En **Configuración del tema → Precio con transferencia** se controla la visibilidad, el porcentaje entero de 1% a 50% y la etiqueta. Los valores iniciales son activo, 10% y «con transferencia» en español. Una etiqueta vacía usa la traducción del storefront.
+- `am--transfer-price` recibe un importe vigente en centavos, aplica el porcentaje en Liquid, redondea y formatea con `money`. La ficha y las tarjetas comparten el cálculo, incluidas búsqueda predictiva, recomendados y Tienda Virtual. Las tarjetas que muestran «Desde» usan el mismo mínimo que su precio visible. Los importes cero y los productos de muestra omiten la línea.
+- El bloque de precio de ficha y las tarjetas con swatches incluyen el resultado dentro de `priceContainer`, que Pitch actualiza con el HTML de la variante. El resumen compartido del drawer y de la página calcula sobre `cart.total_price`, el total estimado con descuentos de carrito y antes del envío. El resultado se actualiza con el resumen en las operaciones AJAX y solo se muestra como estimación en el storefront.
+- En PowerShell, ejecutá `$env:AM_QA_TRANSFER_ONLY = '1'` y luego `node tests/am-commerce.test.mjs` para probar este flujo con Liquid y Chromium locales.
+
 ### Imágenes de ítems del header
 
 - Header acepta exclusivamente bloques dinámicos `_am--header-menu-image`, además de sus bloques estáticos nativos. Cada bloque entrega su propio `image_picker`, nombre de destino, tamaño de escritorio/móvil y separación mediante una fuente con `<template>`; el padre los renderiza una sola vez con `content_for 'blocks'`. El mega menú y el drawer leen esos bloques para sumar a la grilla los listados que no son colecciones ni productos.

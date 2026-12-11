@@ -851,6 +851,7 @@
         },
         "text_PKBPq6": {
           "type": "text",
+          "disabled": true,
           "settings": {
             "text": "<p>Vitamin rich</p>",
             "width": "100%",

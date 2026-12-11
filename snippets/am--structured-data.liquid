@@ -99,6 +99,9 @@
       }
     }
     {%- if template.name == 'index' %}
+      {%- capture search_url_template -%}
+        {{ origin }}{{ routes.search_url }}?q={search_term_string}
+      {%- endcapture %}
       ,{
         "@type": "WebSite",
         "@id": {{ origin | append: '/#website' | json }},
@@ -109,7 +112,7 @@
           "@type": "SearchAction",
           "target": {
             "@type": "EntryPoint",
-            "urlTemplate": {{ origin | append: routes.search_url | append: '?q={search_term_string}' | json }}
+            "urlTemplate": {{ search_url_template | json }}
           },
           "query-input": "required name=search_term_string"
         }

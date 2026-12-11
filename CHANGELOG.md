@@ -17,6 +17,11 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 
 ### Corregido
 
+- Objetivo (2026-12-11): corregir el error Liquid de los datos estructurados en el layout global.
+- Archivos: `snippets/am--structured-data.liquid` y este changelog.
+- Impacto: el snippet arma la URL del buscador con `capture` y serializa el resultado como JSON. El marcador `{search_term_string}` queda fuera de la expresión Liquid que provocaba el error de sintaxis. Al sincronizar el snippet con Shopify, el layout puede cargar el grafo global.
+- Validación: Ruby Liquid analiza el snippet y conserva la URL de búsqueda esperada. Las cinco pruebas de datos estructurados y el validador de Shopify aprobaron. Theme Check reportó cero errores y las mismas 74 advertencias que antes del cambio.
+
 - Objetivo (2026-12-03): dejar un solo enlace de arrepentimiento, el que está junto a «Términos y políticas».
 - Archivos: `sections/footer-utilities.liquid`, `docs/theme-architecture.md`, `tests/am-withdrawal.test.mjs` y este changelog.
 - Impacto: `footer-utilities` ya no imprime el snippet después de los bloques. El enlace queda solo dentro de `footer-policy-list`, con la misma tipografía y alineación. Desaparece la segunda línea debajo de la barra, en escritorio a la izquierda y en móvil centrada. El checkbox del grupo Arrepentimiento sigue apagándolo. No se editó `settings_data.json` ni `footer-group.json`.

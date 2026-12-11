@@ -1375,7 +1375,6 @@
             "accordion_row_6h7e77": {
               "type": "_accordion-row",
               "name": "t:names.accordion_row",
-              "disabled": true,
               "settings": {
                 "heading": "¿Cuándo recibiré mi pedido?",
                 "open_by_default": false,
@@ -1417,6 +1416,7 @@
             "accordion_row_c6UQiR": {
               "type": "_accordion-row",
               "name": "t:names.accordion_row",
+              "disabled": true,
               "settings": {
                 "heading": "¿Dónde se fabrican tus productos?",
                 "open_by_default": false,

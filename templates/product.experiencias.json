@@ -311,6 +311,7 @@
                     "am_product_info_modal_7FkPWP": {
                       "type": "_am--product-info-modal",
                       "name": "t:am_pdp.product_info_modal",
+                      "disabled": true,
                       "settings": {
                         "button_label": "Incluye Experiencia",
                         "button_alignment": "start",

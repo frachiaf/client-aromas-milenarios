@@ -4,10 +4,6 @@
 {% assign am_is_gift_service = am_is_gift_service | strip %}
 
 
-<script type="application/ld+json">
-  {{ closest.product | structured_data }}
-</script>
-
 {% capture media_gallery %}
   {%- content_for 'block',
     type: '_product-media-gallery',

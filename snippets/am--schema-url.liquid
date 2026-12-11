@@ -1,0 +1,16 @@
+{%- doc -%}
+  Resolves a storefront or CDN URL for JSON-LD.
+  @param {string} url - URL from a Shopify object.
+  @param {string} origin - Canonical storefront origin, without a trailing slash.
+{%- enddoc -%}
+{%- liquid
+  assign prefix = url | slice: 0, 2
+  assign first_character = url | slice: 0, 1
+  if prefix == '//'
+    echo url | prepend: 'https:'
+  elsif first_character == '/'
+    echo origin | append: url
+  else
+    echo url
+  endif
+-%}

@@ -1,0 +1,175 @@
+{%- liquid
+  assign is_faq = false
+  if template.name == 'page' and template.suffix == 'faq' and page.handle == 'preguntas-frecuentes'
+    assign is_faq = true
+  endif
+  assign origin = 'https://aromasmilenarios.com.ar'
+  assign faq_entries = ''
+-%}
+{%- capture faq_rows -%}
+  {%- if is_faq -%}
+    {%- for block in section.blocks -%}
+      {%- assign question = block.settings.heading | strip -%}
+      {%- assign question_html = question | escape -%}
+      {%- capture question_text -%}
+        {%- render 'am--schema-text', html: question_html -%}
+      {%- endcapture -%}
+      {%- capture answer_text -%}
+        {%- render 'am--schema-text', html: block.settings.answer -%}
+      {%- endcapture -%}
+      {%- assign review_status = question_text | append: answer_text | upcase -%}
+      {%- if question_text != blank and answer_text != blank -%}
+        {%- unless review_status contains '[COMPLETAR' -%}
+          {%- capture entry -%}
+            {
+              "@type": "Question",
+              "name": {{ question_text | json }},
+              "acceptedAnswer": {"@type": "Answer", "text": {{ answer_text | json }}}
+            }
+          {%- endcapture -%}
+          {%- if faq_entries != blank -%}
+            {%- assign faq_entries = faq_entries | append: ',' -%}
+          {%- endif -%}
+          {%- assign faq_entries = faq_entries | append: entry -%}
+          {%- capture disclosure -%}
+            <details class="details" {{ block.shopify_attributes }}>
+              <summary class="details__header">
+                <span>{{ question_html }}</span>
+                <span class="svg-wrapper icon-caret icon-animated" aria-hidden="true">
+                  {{- 'icon-caret.svg' | inline_asset_content -}}
+                </span>
+              </summary>
+              <div class="details-content rte">
+                <rte-formatter>{{ block.settings.answer }}</rte-formatter>
+              </div>
+            </details>
+          {%- endcapture -%}
+          {%- render 'accordion-custom-component', children: disclosure -%}
+          {%- continue -%}
+        {%- endunless -%}
+      {%- endif -%}
+      {%- if request.design_mode -%}
+        <p class="rte" {{ block.shopify_attributes }}>{{ 'am_seo.faq_incomplete' | t }}</p>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<div class="section page-width-content color-{{ section.settings.color_scheme }}">
+  <div
+    class="spacing-style layout-panel-flex layout-panel-flex--column section-content-wrapper mobile-column"
+    style="{% render 'layout-panel-style', settings: section.settings %}{% render 'spacing-style', settings: section.settings %}"
+  >
+    {%- if is_faq -%}
+      {%- render 'am--breadcrumbs', origin: origin, format: 'html' -%}
+    {%- endif -%}
+    <h1 class="h2 am-faq__title">{{ page.title | escape }}</h1>
+    {%- if is_faq -%}
+      {%- if section.settings.introduction != blank -%}
+        <div class="rte"><rte-formatter>{{ section.settings.introduction }}</rte-formatter></div>
+      {%- endif -%}
+      {%- if faq_rows != blank -%}
+        <div class="am-faq__accordion">{{ faq_rows }}</div>
+      {%- endif -%}
+    {%- elsif page.content != blank -%}
+      <div class="rte"><rte-formatter>{{ page.content }}</rte-formatter></div>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- if faq_entries != blank -%}
+  {%- assign faq_path = canonical_url | default: page.url | split: '?' | first -%}
+  {%- assign escaped_less_than = '%5Cu003c' | url_decode -%}
+  {%- capture faq_url -%}
+    {%- render 'am--schema-url', url: faq_path, origin: origin -%}
+  {%- endcapture -%}
+  {%- capture faq_schema -%}
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "@id": {{ faq_url | append: '#faq' | json }},
+      "url": {{ faq_url | json }},
+      "breadcrumb": {"@id": {{ faq_url | append: '#breadcrumb' | json }}},
+      "mainEntity": [{{ faq_entries }}]
+    }
+  {%- endcapture -%}
+  <script type="application/ld+json" id="am-faq-structured-data">
+    {{- faq_schema | replace: '<', escaped_less_than -}}
+  </script>
+{%- endif -%}
+
+{% stylesheet %}
+  .am-breadcrumbs ol,
+  .am-breadcrumbs li {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--gap-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .am-breadcrumbs {
+    font-size: var(--font-size--sm);
+  }
+
+  .am-faq__title {
+    margin: 0;
+  }
+
+  .am-faq__accordion {
+    width: 100%;
+  }
+
+  .am-faq__accordion .details {
+    border-block-end: var(--style-border-width) solid var(--color-border);
+  }
+
+  .am-faq__accordion accordion-custom:first-child .details {
+    border-block-start: var(--style-border-width) solid var(--color-border);
+  }
+
+  .am-faq__accordion .details__header {
+    gap: var(--gap-sm);
+    min-height: var(--minimum-touch-target);
+    font-family: var(--font-h6--family);
+    font-style: var(--font-h6--style);
+    font-weight: var(--font-h6--weight);
+    font-size: var(--font-h6--size);
+    line-height: var(--font-h6--line-height);
+    text-transform: var(--font-h6--case);
+  }
+
+  .am-faq__accordion .details[open] .details-content {
+    padding-block-end: var(--padding-sm);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.faq_section",
+  "class": "section-wrapper",
+  "limit": 1,
+  "enabled_on": {"templates": ["page"]},
+  "settings": [
+    {"type": "richtext", "id": "introduction", "label": "t:am_faq.introduction"},
+    {"type": "color_scheme", "id": "color_scheme", "label": "t:settings.color_scheme", "default": "scheme-1"},
+    {"type": "range", "id": "gap", "label": "t:settings.gap", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 32},
+    {"type": "header", "content": "t:content.padding"},
+    {"type": "range", "id": "padding-block-start", "label": "t:settings.top", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 40},
+    {"type": "range", "id": "padding-block-end", "label": "t:settings.bottom", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 80}
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "t:am_faq.question",
+      "settings": [
+        {"type": "text", "id": "heading", "label": "t:am_faq.question"},
+        {"type": "richtext", "id": "answer", "label": "t:am_faq.answer"}
+      ]
+    }
+  ]
+}
+{% endschema %}

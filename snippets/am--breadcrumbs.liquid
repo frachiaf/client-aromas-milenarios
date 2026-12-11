@@ -1,0 +1,87 @@
+{%- doc -%}
+  Renders the store breadcrumb as an HTML navigation or as a JSON-LD graph node.
+  @param {string} origin - Canonical storefront origin.
+  @param {string} [format] - Use 'html' for visible navigation, omit for JSON.
+{%- enddoc -%}
+{%- liquid
+  case template.name
+    when 'collection'
+      assign current_title = collection.title
+      assign current_path = collection.url
+    when 'product'
+      assign current_title = product.title
+      assign current_path = product.url
+      capture collection_handle
+        render 'am--breadcrumb-collection', product: product, context_collection: collection
+      endcapture
+      assign chosen_collection = product.collections | where: 'handle', collection_handle | first
+      assign parent_title = chosen_collection.title
+      assign parent_path = chosen_collection.url
+    when 'blog'
+      assign current_title = blog.title
+      assign current_path = blog.url
+    when 'article'
+      assign current_title = article.title
+      assign current_path = article.url
+      assign parent_title = blog.title
+      assign parent_path = blog.url
+    when 'page'
+      assign current_title = page.title
+      assign current_path = page.url
+  endcase
+
+  assign home_title = 'am_seo.home' | t
+  assign current_position = 2
+  if parent_title != blank and parent_path != blank
+    assign current_position = 3
+  endif
+-%}
+{%- if current_title != blank and current_path != blank -%}
+  {%- if format == 'html' -%}
+    <nav class="am-breadcrumbs" aria-label="{{ 'am_seo.breadcrumb_navigation' | t | escape }}">
+      <ol role="list">
+        <li><a href="{{ routes.root_url | escape }}">{{ home_title | escape }}</a></li>
+        {%- if current_position == 3 -%}
+          <li><span aria-hidden="true">›</span><a href="{{ parent_path | escape }}">{{ parent_title | escape }}</a></li>
+        {%- endif -%}
+        <li><span aria-hidden="true">›</span><span aria-current="page">{{ current_title | escape }}</span></li>
+      </ol>
+    </nav>
+  {%- else -%}
+    {%- liquid
+      assign canonical_path = canonical_url | default: current_path | split: '?' | first
+      capture current_url
+        render 'am--schema-url', url: canonical_path, origin: origin
+      endcapture
+      capture parent_url
+        render 'am--schema-url', url: parent_path, origin: origin
+      endcapture
+    -%}
+    {
+      "@type": "BreadcrumbList",
+      "@id": {{ current_url | append: '#breadcrumb' | json }},
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": {{ home_title | json }},
+          "item": {{ origin | append: routes.root_url | json }}
+        },
+        {%- if current_position == 3 %}
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": {{ parent_title | json }},
+            "item": {{ parent_url | json }}
+          },
+        {%- endif %}
+        {
+          "@type": "ListItem",
+          "position": {{ current_position | json }},
+          "name": {{ current_title | json }},
+          "item": {{ current_url | json }}
+        }
+      ]
+    }
+  {%- endif -%}
+{%- endif -%}

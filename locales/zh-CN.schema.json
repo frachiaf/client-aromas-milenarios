@@ -8,6 +8,11 @@
  * ------------------------------------------------------------
  */
 {
+  "am_faq": {
+    "introduction": "简介",
+    "question": "问题",
+    "answer": "答案"
+  },
   "am_withdrawal": {
     "settings_name": "Withdrawal",
     "enabled": "Show the withdrawal link in the footer utilities bar",

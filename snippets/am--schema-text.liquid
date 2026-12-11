@@ -1,0 +1,17 @@
+{%- doc -%}
+  Extracts plain text from Shopify rich text, preserving boundaries between blocks.
+  @param {string} html - Shopify text to normalize before JSON serialization.
+{%- enddoc -%}
+{%- liquid
+  assign block_ends = '</p>,</li>,</ul>,</ol>,</div>,</h1>,</h2>,</h3>,</h4>,</h5>,</h6>,<br>,<br/>,<br />' | split: ','
+  assign plain = html
+  for tag in block_ends
+    assign boundary = tag | append: ' '
+    assign plain = plain | replace: tag, boundary
+  endfor
+  assign plain = plain | strip_html | newline_to_br | replace: '<br />', ' ' | strip_newlines
+  assign plain = plain | replace: '&nbsp;', ' ' | replace: '&#160;', ' ' | replace: '&#xA0;', ' '
+  assign plain = plain | replace: '&quot;', '"' | replace: '&#34;', '"' | replace: '&apos;', "'" | replace: '&#39;', "'"
+  assign plain = plain | replace: '&lt;', '<' | replace: '&gt;', '>' | replace: '&amp;', '&'
+  echo plain | strip
+-%}

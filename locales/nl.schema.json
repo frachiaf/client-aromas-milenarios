@@ -8,6 +8,11 @@
  * ------------------------------------------------------------
  */
 {
+  "am_faq": {
+    "introduction": "Introductie",
+    "question": "Vraag",
+    "answer": "Antwoord"
+  },
   "am_withdrawal": {
     "settings_name": "Withdrawal",
     "enabled": "Show the withdrawal link in the footer utilities bar",

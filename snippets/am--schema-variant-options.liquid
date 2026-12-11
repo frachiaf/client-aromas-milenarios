@@ -1,0 +1,59 @@
+{%- doc -%}
+  Serializes supported variant axes or a variant's actual option fields.
+  @param {product} product - Source of option names in their Shopify order.
+  @param {variant} [variant] - Variant to describe when rendering a Product.
+{%- enddoc -%}
+{%- liquid
+  assign axes = ''
+  assign extra_properties = ''
+  for option in product.options
+    assign option_key = option | strip | downcase
+    assign property = ''
+    case option_key
+      when 'tamaño', 'tamano', 'size'
+        assign property = 'size'
+      when 'color', 'colour'
+        assign property = 'color'
+      when 'material'
+        assign property = 'material'
+      when 'patrón', 'patron', 'pattern'
+        assign property = 'pattern'
+    endcase
+
+    if variant == blank
+      if property != blank
+        assign axis = property | prepend: 'https://schema.org/' | json
+        if axes != blank
+          assign axes = axes | append: ','
+        endif
+        assign axes = axes | append: axis
+      endif
+    elsif variant.title != 'Default Title'
+      assign value = variant.options[forloop.index0]
+      if value != blank
+        if property != blank
+          echo ',' | append: '"' | append: property | append: '":'
+          echo value | json
+        else
+          capture extra
+            echo '{"@type":"PropertyValue","name":'
+            echo option | json
+            echo ',"value":'
+            echo value | json
+            echo '}'
+          endcapture
+          if extra_properties != blank
+            assign extra_properties = extra_properties | append: ','
+          endif
+          assign extra_properties = extra_properties | append: extra
+        endif
+      endif
+    endif
+  endfor
+  if axes != blank
+    echo ',"variesBy":[' | append: axes | append: ']'
+  endif
+  if extra_properties != blank
+    echo ',"additionalProperty":[' | append: extra_properties | append: ']'
+  endif
+-%}

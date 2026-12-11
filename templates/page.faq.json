@@ -1,0 +1,141 @@
+{
+  "sections": {
+    "main": {
+      "type": "am--faq",
+      "blocks": {
+        "marca": {
+          "type": "question",
+          "settings": {
+            "heading": "¿Qué es Aromas Milenarios y qué vendemos?",
+            "answer": "<p>Aromas Milenarios es una tienda online argentina de perfumería, aromas para el hogar y cosmética sólida, con productos de elaboración artesanal. Tenemos <a href=\"https://aromasmilenarios.com.ar/collections/perfumes-corporales\">perfumes corporales</a>, <a href=\"https://aromasmilenarios.com.ar/collections/universo-masculino\">perfumes de la línea masculina</a>, <a href=\"https://aromasmilenarios.com.ar/collections/spray-ambiente-y-textil\">sprays de ambiente y textil</a>, <a href=\"https://aromasmilenarios.com.ar/collections/velas\">velas</a>, <a href=\"https://aromasmilenarios.com.ar/collections/difusores\">difusores</a> y <a href=\"https://aromasmilenarios.com.ar/collections/cremas\">cosmética natural</a> (shampoos y acondicionador sólidos, jabones, óleo de ducha, bálsamo labial y más).</p>"
+          }
+        },
+        "perfumes_y_sprays": {
+          "type": "question",
+          "settings": {
+            "heading": "¿Cuál es la diferencia entre un perfume corporal y un spray de ambiente y textil?",
+            "answer": "<p>El perfume corporal está pensado para usarse sobre la piel; el spray de ambiente y textil está pensado para perfumar espacios (el aire de una habitación) y telas como cortinas, almohadones o mantas. Los dos se presentan en frascos de 100 ml y 250 ml, pero son productos distintos con fórmulas distintas. Te lo contamos en detalle en <a href=\"https://aromasmilenarios.com.ar/blogs/guias/diferencia-entre-perfume-corporal-y-spray-ambiente-y-textil\">esta guía</a>.</p>"
+          }
+        },
+        "modo_de_uso": {
+          "type": "question",
+          "settings": {
+            "heading": "¿Cómo se usan los perfumes corporales y los sprays?",
+            "answer": "<p>Los perfumes corporales se aplican sobre la piel con el pulverizador. Los sprays de ambiente y textil se rocían en el aire o sobre telas, a una distancia prudente. Como con cualquier tela, te recomendamos probar primero en un sector poco visible. Algunas fragancias, como las de nuestro <a href=\"https://aromasmilenarios.com.ar/products/set-clasicos\">Set Clásicos</a>, se pueden usar tanto en la piel como en textiles, y así lo indica cada ficha de producto.</p>"
+          }
+        },
+        "tamanos": {
+          "type": "question",
+          "settings": {
+            "heading": "¿En qué tamaños vienen?",
+            "answer": "<p>La mayoría de los perfumes corporales y de los sprays de ambiente y textil se ofrecen en 100 ml y 250 ml, con packaging incluido (el tamaño exacto figura en cada producto). Los shampoos y el acondicionador sólidos son de 70 g. El <a href=\"https://aromasmilenarios.com.ar/products/difusor-isis\">Difusor Isis</a> viene en un envase de vidrio con 110 ml y varillas de rattan, y las <a href=\"https://aromasmilenarios.com.ar/products/perlas-aromaticas1\">Perlas Aromáticas</a> vienen en una lata de 20 perlas con una bolsa de organza.</p>"
+          }
+        },
+        "duracion": {
+          "type": "question",
+          "settings": {
+            "heading": "¿Cuánto duran los productos?",
+            "answer": "<p>Nuestros sprays de ambiente y textil son de fórmula artesanal de larga duración, y el <a href=\"https://aromasmilenarios.com.ar/products/acondicionador-solido\">acondicionador sólido</a> dura aproximadamente un mes y medio, según cuánto lo uses y el largo de tu pelo.</p>"
+          }
+        },
+        "velas": {
+          "type": "question",
+          "settings": {
+            "heading": "¿Cómo elijo una vela?",
+            "answer": "<p>Depende de dónde y para qué la quieras. Tenemos velas en vaso de vidrio con packaging incluido (por ejemplo la <a href=\"https://aromasmilenarios.com.ar/products/vela-himalaya\">Vela Himalaya</a>, de 8 cm de diámetro y 8 cm de alto), las velas de la línea <a href=\"https://aromasmilenarios.com.ar/collections/rituales-del-alma\">Experiencia Milenaria</a>, las <a href=\"https://aromasmilenarios.com.ar/products/velitas\">Velitas</a> (caja de 12 con 2 portavelas) y los <a href=\"https://aromasmilenarios.com.ar/products/corazones-aromaticos\">Bombones Aromáticos</a>, corazones de cera perfumada para derretir en un hornito aromático. Armamos una <a href=\"https://aromasmilenarios.com.ar/blogs/guias/como-elegir-y-cuidar-una-vela-aromatica\">guía para elegir y cuidar tu vela</a>.</p>"
+          }
+        },
+        "shampoo_solido": {
+          "type": "question",
+          "settings": {
+            "heading": "¿Qué es un shampoo sólido y cómo se usa?",
+            "answer": "<p>Es una barra de shampoo sin envase plástico. Según el modo de uso de nuestro <a href=\"https://aromasmilenarios.com.ar/products/shampoo-reparador\">shampoo reparador</a>, se frota la pastilla en las manos o sobre el cuero cabelludo hasta generar espuma, se esparce por el cabello y se enjuaga con abundante agua. Más detalles en nuestra <a href=\"https://aromasmilenarios.com.ar/blogs/guias/shampoo-solido-como-usarlo-y-cual-elegir-segun-tu-tipo-de-pelo\">guía del shampoo sólido</a>.</p>"
+          }
+        },
+        "tipo_de_pelo": {
+          "type": "question",
+          "settings": {
+            "heading": "¿Qué shampoo sólido me conviene según mi pelo?",
+            "answer": "<p>Ofrecemos cuatro: el <a href=\"https://aromasmilenarios.com.ar/products/shampoo-reparador\">Reparador</a> (apto para todo tipo de cabello, especialmente indicado para cabellos secos o maltratados), el de <a href=\"https://aromasmilenarios.com.ar/products/shampoo-cabello-seco\">Cabello Seco</a>, el de <a href=\"https://aromasmilenarios.com.ar/products/shampo-cabello-graso\">Cabello Graso</a> y el de <a href=\"https://aromasmilenarios.com.ar/products/shampo-cabello-caspa\">Caspa</a>. Cada uno pesa 70 g y viene envuelto en papel con etiqueta y bolsa de lienzo.</p>"
+          }
+        },
+        "personalizacion": {
+          "type": "question",
+          "settings": {
+            "heading": "¿Puedo pedir un perfume corporal personalizado?",
+            "answer": "<p>Sí. Con el <a href=\"https://aromasmilenarios.com.ar/products/perfume-corporal-personalizado\">perfume corporal personalizado</a> (disponible en 100 ml y 250 ml) creamos un aroma pensado especialmente para vos. Después de la compra nos ponemos en contacto para definir el aroma. Al ser artesanal, tiene una demora aproximada de 15 días para su maceración. También hay una <a href=\"https://aromasmilenarios.com.ar/products/perfume-corporal-masculino-personalizado\">versión de la línea masculina</a>.</p>"
+          }
+        },
+        "regalos": {
+          "type": "question",
+          "settings": {
+            "heading": "¿Tienen sets para regalar?",
+            "answer": "<p>Sí: tenemos el <a href=\"https://aromasmilenarios.com.ar/products/set-clasicos\">Set Clásicos</a> (5 perfumes de 100 ml), el <a href=\"https://aromasmilenarios.com.ar/products/set-ducha\">Set Ducha</a>, el <a href=\"https://aromasmilenarios.com.ar/products/set-hogar\">Set Hogar</a> y el <a href=\"https://aromasmilenarios.com.ar/products/set-bano\">Set Baño</a>. En la ficha de cada uno vas a ver qué incluye.</p>"
+          }
+        },
+        "envios": {
+          "type": "question",
+          "settings": {
+            "heading": "¿A dónde envían y cuánto tarda mi pedido?",
+            "answer": "<p>Enviamos solo dentro de Argentina, por Correo Argentino Clásico, con un plazo de entrega de 2 a 5 días hábiles desde que despachamos tu pedido (en el norte y la Patagonia puede demorar un poco más). Podés recibirlo a domicilio, en una sucursal de Correo Argentino, o retirarlo sin cargo en Nazca 3985 7 A, CABA, de lunes a viernes de 9 a 18 hs. El costo depende de la zona y del peso, y se calcula en el checkout antes de pagar. Las compras desde $125.000 (después de aplicar descuentos) tienen envío gratis a todo el país. Todo el detalle está en la <a href=\"https://aromasmilenarios.com.ar/policies/shipping-policy\">Política de envíos</a>.</p>"
+          }
+        },
+        "seguimiento": {
+          "type": "question",
+          "settings": {
+            "heading": "¿Cómo sigo mi pedido?",
+            "answer": "<p>Cuando despachamos tu pedido te enviamos por mail el número de seguimiento para que lo sigas en el sitio de Correo Argentino.</p>"
+          }
+        },
+        "pagos": {
+          "type": "question",
+          "settings": {
+            "heading": "¿Qué medios de pago aceptan?",
+            "answer": "<p>Los medios de pago disponibles se muestran en el checkout, y los precios están expresados en pesos argentinos (ARS). El precio final y el costo de envío se confirman antes de que pagues.</p>"
+          }
+        },
+        "devoluciones": {
+          "type": "question",
+          "settings": {
+            "heading": "¿Puedo cambiar o devolver un producto?",
+            "answer": "<p>Sí. Tenés 10 días corridos para arrepentirte de la compra, sin decirnos el motivo, y los gastos de esa devolución corren por nuestra cuenta. Escribinos a <a href=\"mailto:aromas.milenarios@gmail.com\">aromas.milenarios@gmail.com</a> con tu número de pedido o usá el Botón de arrepentimiento de la página de inicio. Si tu pedido llega dañado, incompleto o equivocado, también nos hacemos cargo del cambio o del reintegro. El derecho de arrepentimiento puede no aplicar si el producto ya fue usado o consumido (por ejemplo, si encendiste la vela o usaste el perfume). Los productos que no se consumen con el uso, como un difusor, tienen una garantía legal de 6 meses desde la entrega. Leé la <a href=\"https://aromasmilenarios.com.ar/policies/refund-policy\">Política de devoluciones y reembolsos</a> completa.</p>"
+          }
+        },
+        "contacto": {
+          "type": "question",
+          "settings": {
+            "heading": "¿Cómo me comunico con ustedes?",
+            "answer": "<p>Por mail a <a href=\"mailto:aromas.milenarios@gmail.com\">aromas.milenarios@gmail.com</a>. El retiro de pedidos es en Nazca 3985 7 A, CABA, de lunes a viernes de 9 a 18 hs. También podés usar la <a href=\"https://aromasmilenarios.com.ar/pages/contact\">página de contacto</a>.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "marca",
+        "perfumes_y_sprays",
+        "modo_de_uso",
+        "tamanos",
+        "duracion",
+        "velas",
+        "shampoo_solido",
+        "tipo_de_pelo",
+        "personalizacion",
+        "regalos",
+        "envios",
+        "seguimiento",
+        "pagos",
+        "devoluciones",
+        "contacto"
+      ],
+      "settings": {
+        "introduction": "<p>Acá juntamos las preguntas que más nos hacen sobre los productos, los envíos y las devoluciones de Aromas Milenarios. Si no encontrás lo que buscás, escribinos a <a href=\"mailto:aromas.milenarios@gmail.com\">aromas.milenarios@gmail.com</a>.</p>",
+        "color_scheme": "scheme-1",
+        "gap": 32,
+        "padding-block-start": 40,
+        "padding-block-end": 80
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

@@ -1,0 +1,170 @@
+{%- doc -%}
+  Renders the storefront Schema.org graph from the current template and Shopify resources.
+{%- enddoc -%}
+{%- liquid
+  assign origin = 'https://aromasmilenarios.com.ar'
+  assign organization_id = origin | append: '/#organization'
+  assign return_policy_id = origin | append: '/#return-policy'
+  assign shipping_service_id = origin | append: '/#shipping-service'
+  assign shipping_details_id = origin | append: '/#shipping-details'
+  assign escaped_less_than = '%5Cu003c' | url_decode
+  assign free_shipping_threshold = 125000
+  capture shipping_description
+    echo 'Envío gratis desde ' | append: free_shipping_threshold | append: ' ARS después de descuentos. Para pedidos menores, el costo se calcula en el checkout.'
+  endcapture
+
+  capture breadcrumbs
+    render 'am--breadcrumbs', origin: origin
+  endcapture
+  if settings.logo != blank
+    assign logo_path = settings.logo | image_url: width: 600
+    capture logo_url
+      render 'am--schema-url', origin: origin, url: logo_path
+    endcapture
+  endif
+
+  if shop.refund_policy != blank
+    capture return_policy_url
+      render 'am--schema-url', url: shop.refund_policy.url, origin: origin
+    endcapture
+  endif
+  if shop.shipping_policy != blank
+    capture shipping_policy_url
+      render 'am--schema-url', url: shop.shipping_policy.url, origin: origin
+    endcapture
+  endif
+
+  if template.name == 'product' and product != blank and product.variants.size > 0
+    assign currency = cart.currency.iso_code | default: localization.country.currency.iso_code | default: shop.currency
+    capture tier_gift
+      render 'am--is-tier-gift-product', product: product
+    endcapture
+    capture gift_service
+      render 'am--is-gift-service-product', product: product
+    endcapture
+    if currency == 'ARS' and tier_gift != 'true' and gift_service != 'true'
+      assign shipped_variant = product.variants | where: 'requires_shipping', true | first
+      capture product_node
+        render 'am--schema-product', product: product, origin: origin, organization_id: organization_id, return_policy_id: return_policy_id, shipping_details_id: shipping_details_id
+      endcapture
+    endif
+  endif
+-%}
+{%- capture graph -%}
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": {{ organization_id | json }},
+      "name": "Aromas Milenarios",
+      "url": {{ origin | json }},
+      {% if logo_url != blank %}"logo": {{ logo_url | json }},{% endif %}
+      "email": "aromas.milenarios@gmail.com",
+      "sameAs": [
+        "https://www.instagram.com/aromas.milenarios/",
+        "https://www.tiktok.com/@aromas.milenarios"
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Nazca 3985 7 A",
+        "addressLocality": "CABA",
+        "addressRegion": "Buenos Aires",
+        "addressCountry": "AR"
+      },
+      "areaServed": "AR",
+      "hasMerchantReturnPolicy": {
+        "@type": "MerchantReturnPolicy",
+        "@id": {{ return_policy_id | json }},
+        "applicableCountry": "AR",
+        "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+        "merchantReturnDays": 10,
+        "returnFees": "https://schema.org/FreeReturn"
+        {%- if return_policy_url != blank %}
+          ,"merchantReturnLink": {{ return_policy_url | json }}
+        {%- endif %}
+      },
+      "hasShippingService": {
+        "@type": "ShippingService",
+        "@id": {{ shipping_service_id | json }},
+        "name": "Envíos en Argentina",
+        "description": {{ shipping_description | json }},
+        {% if shipping_policy_url != blank %}"url": {{ shipping_policy_url | json }},{% endif %}
+        "shippingConditions": {
+          "@type": "ShippingConditions",
+          "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "AR"},
+          "orderValue": {"@type": "MonetaryAmount", "minValue": {{ free_shipping_threshold | json }}, "currency": "ARS"},
+          "shippingRate": {"@type": "MonetaryAmount", "value": 0, "currency": "ARS"}
+        }
+      }
+    }
+    {%- if template.name == 'index' %}
+      ,{
+        "@type": "WebSite",
+        "@id": {{ origin | append: '/#website' | json }},
+        "name": "Aromas Milenarios",
+        "url": {{ origin | json }},
+        "publisher": {"@id": {{ organization_id | json }}},
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": {{ origin | append: routes.search_url | append: '?q={search_term_string}' | json }}
+          },
+          "query-input": "required name=search_term_string"
+        }
+      }
+    {%- endif %}
+    {%- if breadcrumbs != blank %},{{ breadcrumbs }}{% endif %}
+    {%- if product_node != blank %}
+      ,{{ product_node }}
+      {%- if shipped_variant != blank %}
+        ,{
+          "@type": "OfferShippingDetails",
+          "@id": {{ shipping_details_id | json }},
+          "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "AR"},
+          "hasShippingService": {"@id": {{ shipping_service_id | json }}},
+          {% if shipping_policy_url != blank %}"shippingSettingsLink": {{ shipping_policy_url | json }},{% endif %}
+          "description": {{ shipping_description | json }}
+        }
+      {%- endif %}
+    {%- elsif template.name == 'article' and article != blank -%}
+      {%- liquid
+        assign article_path = canonical_url | default: article.url
+        capture article_url
+          render 'am--schema-url', url: article_path, origin: origin
+        endcapture
+        capture article_description
+          render 'am--schema-text', html: article.excerpt_or_content
+        endcapture
+        if article.image != blank
+          assign image_path = article.image | image_url: width: 1600
+          capture article_image_url
+            render 'am--schema-url', url: image_path, origin: origin
+          endcapture
+        endif
+        assign author_name = article.author | strip
+      -%}
+      ,{
+        "@type": "BlogPosting",
+        "@id": {{ article_url | append: '#article' | json }},
+        "mainEntityOfPage": {{ article_url | json }},
+        "headline": {{ article.title | json }},
+        {% if article_description != blank %}"description": {{ article_description | truncate: 320 | json }},{% endif %}
+        {% if article_image_url != blank %}"image": [{{ article_image_url | json }}],{% endif %}
+        {% if article.published_at != blank %}"datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%:z' | json }},{% endif %}
+        {% if article.updated_at != blank %}"dateModified": {{ article.updated_at | date: '%Y-%m-%dT%H:%M:%S%:z' | json }},{% endif %}
+        {% if author_name == 'Aromas Milenarios' %}
+          "author": {"@id": {{ organization_id | json }}},
+        {% elsif author_name != blank %}
+          "author": {"@type": "Person", "name": {{ author_name | json }}},
+        {% endif %}
+        "publisher": {"@id": {{ organization_id | json }}}
+      }
+    {%- endif %}
+  ]
+}
+{%- endcapture -%}
+<script type="application/ld+json" id="am-structured-data">
+  {{- graph | replace: '<', escaped_less_than -}}
+</script>

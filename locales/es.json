@@ -8,6 +8,11 @@
  * ------------------------------------------------------------
  */
 {
+  "am_seo": {
+    "home": "Inicio",
+    "breadcrumb_navigation": "Ruta de navegación",
+    "faq_incomplete": "Agregá una pregunta y su respuesta."
+  },
   "am_withdrawal": {
     "heading": "Botón de arrepentimiento",
     "intro": "Si te arrepentiste de una compra, podés dejarla sin efecto dentro de los 10 días corridos desde que la hiciste o desde que te la entregaron, lo que ocurra último. No hace falta que te registres ni que inicies sesión. Completá este formulario y te respondemos por mail dentro de las 24 horas, con el código de tu solicitud.",

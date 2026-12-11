@@ -1,0 +1,62 @@
+{%- doc -%}
+  Resolves the collection handle for a product breadcrumb using real membership.
+  @param {product} product - Current product.
+  @param {collection} [context_collection] - Collection supplied by the current route.
+{%- enddoc -%}
+{%- liquid
+  assign handles = product.collections | map: 'handle'
+  assign general = 'all,todos,frontpage' | split: ','
+  assign collection_handle = ''
+  if context_collection != blank and handles contains context_collection.handle
+    unless general contains context_collection.handle
+      assign collection_handle = context_collection.handle
+    endunless
+  endif
+
+  if collection_handle == blank
+    assign collection_depth = 0
+    for top in linklists['main-menu'].links
+      assign top_handle = top.object.handle
+      if top.type == 'collection_link' and handles contains top_handle
+        unless general contains top_handle
+          if collection_depth < 1
+            assign collection_handle = top_handle
+            assign collection_depth = 1
+          endif
+        endunless
+      endif
+      for child in top.links
+        assign child_handle = child.object.handle
+        if child.type == 'collection_link' and handles contains child_handle
+          unless general contains child_handle
+            if collection_depth < 2
+              assign collection_handle = child_handle
+              assign collection_depth = 2
+            endif
+          endunless
+        endif
+        for grandchild in child.links
+          assign grandchild_handle = grandchild.object.handle
+          if grandchild.type == 'collection_link' and handles contains grandchild_handle
+            unless general contains grandchild_handle
+              if collection_depth < 3
+                assign collection_handle = grandchild_handle
+                assign collection_depth = 3
+              endif
+            endunless
+          endif
+        endfor
+      endfor
+    endfor
+  endif
+
+  if collection_handle == blank
+    for handle in handles
+      unless general contains handle
+        assign collection_handle = handle
+        break
+      endunless
+    endfor
+  endif
+  echo collection_handle
+-%}

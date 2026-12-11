@@ -20,6 +20,14 @@ layout/theme.liquid
 - `sections/header-group.json` y `sections/footer-group.json` son los section groups globales; `layout/theme.liquid` los carga con `{% sections %}`.
 - Los assets globales entran desde `snippets/stylesheets.liquid` y `snippets/scripts.liquid`; este último define los import maps de módulos JavaScript del theme.
 
+### Datos estructurados de la tienda
+
+- `layout/theme.liquid` incorpora `am--structured-data` una vez. El grafo agrega `Organization` como comerciante, `WebSite` en Inicio y `BreadcrumbList` cuando hay una página de catálogo, contenido o blog. La colección de producto se obtiene de la ruta cuando corresponde o de su pertenencia a las colecciones del menú principal. La FAQ usa el mismo snippet para la navegación visible.
+- La ficha comercial toma los importes en subunidades de Shopify y los serializa como números en ARS. Las variantes tienen URL propia y oferta dentro de `ProductGroup`. El SKU se serializa cuando existe. La galería y las variantes recorren los lotes de 50 disponibles en Liquid, hasta las 250 presentaciones que expone `product.variants`. Los regalos reservados y los servicios del carrito quedan fuera de las ofertas. El blog usa las fechas y autoría del artículo.
+- La política de devolución del comerciante representa los 10 días corridos del derecho de arrepentimiento en Argentina. El servicio compartido de envío modela ARS 125.000 después de descuentos como mínimo para costo cero. Los importes inferiores se cotizan en checkout. Al cambiar la política comercial, revisar el grafo, los términos y el hito del carrito en la misma entrega.
+- `page.faq.json` monta la sección dedicada y se asigna a `preguntas-frecuentes`. El editor del tema gestiona introducción, preguntas y respuestas. La sección toma los bloques completos como fuente tanto del HTML inicial como de `FAQPage`. Al retirar o reordenar bloques, el marcado sigue el contenido renderizado. La página original de Shopify conserva su cuerpo para el historial editorial.
+- `node --test tests/am-structured-data.test.mjs` verifica la salida de Liquid con datos de prueba. El mismo archivo con `--preview` sirve la FAQ en `http://127.0.0.1:4397/pages/preguntas-frecuentes`. La asignación final se realiza en Shopify Admin cuando la plantilla esté disponible en el tema activo.
+
 ## Capas y responsabilidades
 
 | Capa | Responsabilidad | Regla de uso |

@@ -8,6 +8,11 @@
  * ------------------------------------------------------------
  */
 {
+  "am_faq": {
+    "introduction": "Introducción",
+    "question": "Pregunta",
+    "answer": "Respuesta"
+  },
   "am_withdrawal": {
     "settings_name": "Arrepentimiento",
     "enabled": "Mostrar botón de arrepentimiento en la barra inferior del footer",

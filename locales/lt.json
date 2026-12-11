@@ -8,6 +8,11 @@
  * ------------------------------------------------------------
  */
 {
+  "am_seo": {
+    "home": "Pradžia",
+    "breadcrumb_navigation": "Naršymo kelias",
+    "faq_incomplete": "Pridėkite klausimą ir atsakymą."
+  },
   "am_withdrawal": {
     "heading": "Withdrawal button",
     "intro": "If you changed your mind about a purchase, you can cancel it within 10 calendar days of the purchase or of the delivery, whichever is later. You do not need to register or sign in. Complete this form and we reply by email within 24 hours with your request code.",

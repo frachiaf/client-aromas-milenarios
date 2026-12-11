@@ -1,0 +1,66 @@
+{%- doc -%}
+  Renders a Product and its single Offer.
+  @param {product} product - The Shopify product that owns the variant.
+  @param {variant} variant - The individual purchasable variant.
+  @param {string} product_url - Absolute canonical URL of the product page.
+  @param {string} description - Plain product description.
+  @param {string} origin - Canonical storefront origin.
+  @param {string} organization_id - Merchant identifier in the graph.
+  @param {string} return_policy_id - Shared standard return policy identifier.
+  @param {string} shipping_details_id - Shared shipping details identifier.
+  @param {string} [group_id] - Parent ProductGroup identifier for a variant.
+  @param {string} [gallery] - Serialized product image URLs for a standalone Product.
+{%- enddoc -%}
+{%- liquid
+  assign variant_url = product_url | append: '?variant=' | append: variant.id
+  assign product_entity_url = product_url
+  assign product_name = product.title
+  assign image_list = gallery
+  if group_id != blank
+    assign product_entity_url = variant_url
+    if variant.title != blank and variant.title != 'Default Title'
+      assign product_name = product_name | append: ' – ' | append: variant.title
+    endif
+    assign variant_image = variant.featured_image | default: product.featured_image | default: product.images.first
+    if variant_image != blank
+      assign variant_image_path = variant_image | image_url: width: 1600
+      capture variant_image_url
+        render 'am--schema-url', url: variant_image_path, origin: origin
+      endcapture
+      assign image_list = variant_image_url | json
+    endif
+  endif
+
+  assign sku = variant.sku | strip
+  assign availability = 'https://schema.org/OutOfStock'
+  if variant.available
+    assign availability = 'https://schema.org/InStock'
+  endif
+-%}
+{
+  "@type": "Product",
+  "@id": {{ product_entity_url | append: '#product' | json }},
+  "url": {{ product_entity_url | json }},
+  "productID": {{ variant.id | append: '' | json }},
+  "name": {{ product_name | json }},
+  {% if description != blank %}"description": {{ description | json }},{% endif %}
+  {% if image_list != blank %}"image": [{{ image_list }}],{% endif %}
+  {% if sku != blank %}"sku": {{ sku | json }},{% endif %}
+  {% if group_id != blank %}"isVariantOf": {"@id": {{ group_id | json }}},{% endif %}
+  "brand": {"@type": "Brand", "name": "Aromas Milenarios"},
+  "offers": {
+    "@type": "Offer",
+    "@id": {{ variant_url | append: '#offer' | json }},
+    "url": {{ variant_url | json }},
+    "priceCurrency": "ARS",
+    "price": {{ variant.price | divided_by: 100.0 | json }},
+    "availability": {{ availability | json }},
+    "itemCondition": "https://schema.org/NewCondition",
+    "seller": {"@id": {{ organization_id | json }}},
+    "hasMerchantReturnPolicy": {"@id": {{ return_policy_id | json }}}
+    {%- if variant.requires_shipping %}
+      ,"shippingDetails": {"@id": {{ shipping_details_id | json }}}
+    {%- endif %}
+  }
+  {%- render 'am--schema-variant-options', product: product, variant: variant %}
+}

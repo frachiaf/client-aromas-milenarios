@@ -6,6 +6,15 @@ El formato se inspira en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1
 
 ## Unreleased
 
+### Añadido
+
+- Objetivo (2026-12-11): preparar Preguntas frecuentes y consolidar los datos estructurados de la tienda para buscadores y lectores de Schema.org.
+- Archivos: `layout/theme.liquid`, `sections/am--faq.liquid`, `templates/page.faq.json`, snippets de marcado y navegación, cinco secciones con emisores anteriores, traducciones y `tests/am-structured-data.test.mjs`.
+- Impacto: la plantilla `faq` trae las 15 preguntas del borrador de Shopify con sus respuestas y enlaces. Cada bloque completo genera un acordeón nativo y su entidad `Question`. La página conserva el ancho, la jerarquía tipográfica y el esquema de Pitch. El grafo global centraliza marca, búsqueda, navegación, catálogo y artículos, con ofertas en ARS y políticas compartidas de devolución y envío.
+- Validación: Theme Check aprobó con las 31 advertencias preexistentes y el validador Shopify aprobó 67 archivos. Las cinco pruebas LiquidJS cubren el grafo por plantilla, variantes y precios en ARS, fotos, políticas, fechas, bloques completos y navegación. En Chromium, a 390 y 1440 px, las 15 preguntas y respuestas coincidieron con el JSON-LD y Enter abrió el acordeón nativo. La suite de carrito aprobó 70 comprobaciones y corroboró el umbral de ARS 125.000 en la configuración local.
+- Reversión: volver a asignar la plantilla predeterminada a la página si se había activado `faq`. El cuerpo original sigue disponible en el recurso de Shopify. Revertir el grafo central junto con el retiro de los cinco emisores originales.
+- Integración con Shopify: se conservaron las traducciones y la documentación de Arrepentimiento junto a las de FAQ. Las pruebas de carrito y datos estructurados identifican el hito de Envío Gratis por su etiqueta y verifican el monto con la configuración vigente de ARS 125.000 en el segundo hito.
+
 ### Corregido
 
 - Objetivo (2026-12-03): dejar un solo enlace de arrepentimiento, el que está junto a «Términos y políticas».

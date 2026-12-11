@@ -1,0 +1,82 @@
+{%- doc -%}
+  Renders the canonical product or ProductGroup with all available Shopify variants.
+  @param {product} product - Product displayed on the current page.
+  @param {string} origin - Canonical storefront origin.
+  @param {string} organization_id - Merchant identifier in the graph.
+  @param {string} return_policy_id - Shared standard return policy identifier.
+  @param {string} shipping_details_id - Shared shipping details identifier.
+{%- enddoc -%}
+{%- liquid
+  assign canonical_path = canonical_url | default: product.url | split: '?' | first
+  capture product_url
+    render 'am--schema-url', url: canonical_path, origin: origin
+  endcapture
+  capture description
+    render 'am--schema-text', html: product.description
+  endcapture
+  assign offsets = '0,50,100,150,200' | split: ','
+  capture gallery
+    for offset in offsets
+      assign start = offset | plus: 0
+      if start >= product.images.size
+        break
+      endif
+      for image in product.images limit: 50 offset: start
+        assign image_path = image | image_url: width: 1600
+        capture image_url
+          render 'am--schema-url', url: image_path, origin: origin
+        endcapture
+        unless start == 0 and forloop.first
+          echo ','
+        endunless
+        echo image_url | json
+      endfor
+    endfor
+  endcapture
+-%}
+{%- if product.variants.size > 1 -%}
+  {%- assign group_id = product_url | append: '#product-group' -%}
+  {
+    "@type": "ProductGroup",
+    "@id": {{ group_id | json }},
+    "url": {{ product_url | json }},
+    "productGroupID": {{ product.id | append: '' | json }},
+    "name": {{ product.title | json }},
+    {% if description != blank %}"description": {{ description | json }},{% endif %}
+    {% if gallery != blank %}"image": [{{ gallery }}],{% endif %}
+    "brand": {"@type": "Brand", "name": "Aromas Milenarios"}
+    {%- render 'am--schema-variant-options', product: product %}
+    ,"hasVariant": [
+      {%- for offset in offsets -%}
+        {%- assign start = offset | plus: 0 -%}
+        {%- if start >= product.variants.size -%}{%- break -%}{%- endif -%}
+        {%- for variant in product.variants limit: 50 offset: start -%}
+          {%- unless start == 0 and forloop.first -%},{%- endunless -%}
+          {%- render 'am--schema-variant',
+            product: product,
+            variant: variant,
+            product_url: product_url,
+            description: description,
+            origin: origin,
+            organization_id: organization_id,
+            return_policy_id: return_policy_id,
+            shipping_details_id: shipping_details_id,
+            group_id: group_id
+          -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    ]
+  }
+{%- else -%}
+  {%- render 'am--schema-variant',
+    product: product,
+    variant: product.variants.first,
+    product_url: product_url,
+    description: description,
+    origin: origin,
+    organization_id: organization_id,
+    return_policy_id: return_policy_id,
+    shipping_details_id: shipping_details_id,
+    gallery: gallery
+  -%}
+{%- endif -%}

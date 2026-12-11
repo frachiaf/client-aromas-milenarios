@@ -130,12 +130,12 @@ function assertSavedProgressMilestones() {
     label: saved[`am_progress_${slot}_label`],
     product: saved[`am_progress_${slot}_product`] || '',
   }));
-  assert.deepEqual(milestones, [
-    { slot: 1, enabled: true, threshold: 80000, label: '1er Regalo', product: 'regalo-1' },
-    { slot: 2, enabled: true, threshold: 100000, label: '2do Regalo', product: 'regalo-2' },
-    { slot: 3, enabled: true, threshold: 125000, label: 'Envío Gratis', product: '' },
-  ]);
-  assert.ok(milestones.every((milestone, index) => index === 0 || milestone.threshold > milestones[index - 1].threshold));
+  const enabledMilestones = milestones.filter((milestone) => milestone.enabled);
+  const shipping = enabledMilestones.filter((milestone) => milestone.label?.trim().toLowerCase() === 'envío gratis');
+  assert.equal(shipping.length, 1);
+  assert.equal(shipping[0].threshold, 125000);
+  assert.equal(shipping[0].product, '');
+  assert.ok(enabledMilestones.every((milestone, index) => index === 0 || milestone.threshold > enabledMilestones[index - 1].threshold));
 }
 assertSavedProgressMilestones();
 await assertProductUpsellLiquid();

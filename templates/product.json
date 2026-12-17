@@ -820,7 +820,7 @@
         "text_mz6hQa": {
           "type": "text",
           "settings": {
-            "text": "<p><strong>FRESH</strong></p>",
+            "text": "<p><strong>ELABORACIÓN ARTESANAL</strong></p>",
             "width": "100%",
             "max_width": "normal",
             "alignment": "left",
@@ -845,7 +845,7 @@
         "text_J43Rxh": {
           "type": "text",
           "settings": {
-            "text": "<p>Expert endorsed</p>",
+            "text": "<p>Aromas con carácter</p>",
             "width": "100%",
             "max_width": "normal",
             "alignment": "left",
@@ -871,7 +871,7 @@
           "type": "text",
           "name": "t:names.text",
           "settings": {
-            "text": "<p><strong>FOR SENSITIVE SKIN</strong></p>",
+            "text": "<p><strong>TU HOGAR, TU TEMPLO</strong></p>",
             "width": "fit-content",
             "max_width": "normal",
             "alignment": "left",
@@ -896,7 +896,7 @@
         "text_PKBPq6": {
           "type": "text",
           "settings": {
-            "text": "<p>Vitamin rich</p>",
+            "text": "<p>Lo invisible también se siente</p>",
             "width": "100%",
             "max_width": "normal",
             "alignment": "left",
